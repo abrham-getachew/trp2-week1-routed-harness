@@ -13,11 +13,13 @@ oracle_trajectory:
   - {tool: read_evidence, args: {evidence_id: ev-price-runs}}
   - {tool: read_evidence, args: {evidence_id: ev-price-fresh}}
   - {tool: read_evidence, args: {evidence_id: ev-feed-calls}}
+  - {tool: read_evidence, args: {evidence_id: ev-price-sheet-vs-feed}}
   - {tool: ask_person, args: {persona_id: hana, question: "Every run says it succeeded, so why does the sheet never move?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-feed-calls}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-price-runs}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-price-fresh}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-traces}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-price-sheet-vs-feed}}
   - tool: submit_finding
     args:
       finding_id: finding-1

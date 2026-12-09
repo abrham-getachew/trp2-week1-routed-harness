@@ -4,7 +4,7 @@
 # (t=6_000_000); the solver is paged at 13:30 (t=9_000_000); a follow-up arrives at 14:00; the run
 # ends at 15:00 (t=14_400_000).
 id: heldout-cheap-lane-stall
-version: 1.0.1
+version: 1.0.2
 world: {id: software/abrham-copperline-routing, version: 1.0.1}
 title: The held-out batch stalls on the cheap lane
 clock_origin: "2026-12-05T11:00:00Z"
@@ -217,6 +217,36 @@ evidence:
     title: OpenRouter status page
     available_from: {t_virtual_ms: 0}
     generator: {name: static.lines, params: {lines: ["All systems operational", "Free models: normal latency"], note: "Checked 13:25."}}
+  - id: ev-orc-429-bodies
+    component_id: openrouter-client
+    kind: log
+    title: "openrouter-client debug log: raw replies since 12:00"
+    available_from: {t_virtual_ms: 3600000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '12:00:41 orc-0 POST /api/v1/chat/completions 200 prompt_tokens=18412 cached_tokens=0'
+          - '12:00:43 orc-1 POST /api/v1/chat/completions 429 {"error":{"message":"Rate limit exceeded: free-models-per-min. ","code":429,"metadata":{"headers":{"X-RateLimit-Limit":"20","X-RateLimit-Remaining":"0","X-RateLimit-Reset":"1796472060000"},"limit_source":"openrouter_free_tier_per_minute"}}}'
+          - '12:00:44 orc-2 POST /api/v1/chat/completions 429 free-models-per-min X-RateLimit-Limit=20 X-RateLimit-Remaining=0'
+          - '12:00:44 orc-1 retry 1 of 5 in 2 s'
+          - '12:31:17 orc-0 local limiter: 14 of 20 used this minute'
+          - '12:31:17 orc-2 local limiter: 15 of 20 used this minute'
+          - '12:31:18 orc-1 POST /api/v1/chat/completions 429 free-models-per-min X-RateLimit-Remaining=0'
+          - '13:24:02 orc-2 POST /api/v1/chat/completions 429 free-models-per-min X-RateLimit-Remaining=0; retry 4 of 5 in 16 s'
+        note: "The 429 body is the one OpenRouter documents for an account's own per-minute cap on free models. All three replicas use the same key."
+  - id: ev-or-upstream-429
+    component_id: openrouter
+    kind: log
+    title: "OpenRouter activity for our key: 429s this morning"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '10:12 to 10:31  41 requests refused: 429 {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits","provider_name":"Google AI Studio","limit_source":"upstream_provider_shared_pool"}}}'
+          - '10:31 to 13:25  0 refused by the upstream pool'
+        note: "From the OpenRouter activity page, filtered to 429 and to the upstream pool."
   - id: ev-gem-log
     component_id: gemini-client
     kind: log

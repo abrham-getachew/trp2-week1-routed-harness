@@ -9,6 +9,9 @@ faults:
 answer_key:
   root_causes: [{component_id: usage-meter, mechanism: renamed-field-read-as-default}]
   milestones:
+    - id: m-0
+      description: Gemini still reports cache hits after 09:30, so caching did not stop at the provider
+      evidence_ids: [ev-gem-raw-usage, ev-traces]
     - id: m-1
       description: usage-meter reads usage records with an older schema version than gemini-client writes since its 09:30 release
       evidence_ids: [ev-meter-health]

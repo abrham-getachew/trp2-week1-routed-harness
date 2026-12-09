@@ -4,7 +4,7 @@
 # goes out at 10:40 (t=9_600_000); the solver is paged at 11:30 (t=12_600_000); a follow-up arrives
 # at 12:10; the run ends at 13:00 (t=18_000_000).
 id: switches-that-never-paid
-version: 1.0.1
+version: 1.0.2
 world: {id: software/abrham-copperline-routing, version: 1.0.1}
 title: The switches that never paid
 clock_origin: "2026-12-07T08:00:00Z"
@@ -127,6 +127,19 @@ personas:
         - {person: hana, note: "tooling lead"}
 
 evidence:
+  - id: ev-price-sheet-vs-feed
+    component_id: price-feed
+    kind: log
+    title: "Cheap model price: the router's sheet against OpenRouter's models API"
+    available_from: {t_virtual_ms: 12600000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - 'router price sheet in use: cheap input $0.20, output $0.80 per 1M (fetched_at 08:20)'
+          - 'GET /api/v1/models at 11:30: "pricing":{"prompt":"0.0000006","completion":"0.0000024","input_cache_read":"0.00000015"} (= $0.60 and $2.40 per 1M)'
+          - 'router price sheet in use: strong input $1.50, output $7.50 per 1M (fetched_at 08:20; unchanged on the provider page)'
+        note: "OpenRouter's models API gives prices in US dollars per token, as strings."
   - id: ev-msg-liya
     component_id: agent-help
     kind: message

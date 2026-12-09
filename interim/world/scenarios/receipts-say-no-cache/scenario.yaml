@@ -3,7 +3,7 @@
 # (t=5_400_000); price-refresher r8 ships at 11:10; the solver is paged at 12:00
 # (t=14_400_000); a follow-up arrives at 12:40; the run ends at 13:30 (t=19_800_000).
 id: receipts-say-no-cache
-version: 1.0.2
+version: 1.0.3
 world: {id: software/abrham-copperline-routing, version: 1.0.1}
 title: Receipts say Gemini stopped caching
 clock_origin: "2026-12-03T08:00:00Z"
@@ -132,6 +132,33 @@ personas:
         - {person: meron, note: "FinOps"}
 
 evidence:
+  - id: ev-gem-raw-usage
+    component_id: gemini-client
+    kind: log
+    title: "gemini-client debug sample: Gemini's own usage block"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '09:12 r14 v1beta "usageMetadata":{"promptTokenCount":52040,"cachedContentTokenCount":41250,"candidatesTokenCount":318,"totalTokenCount":52358}'
+          - '09:14 r14 v1beta "usageMetadata":{"promptTokenCount":12650,"candidatesTokenCount":204,"totalTokenCount":12854}'
+          - '10:05 r15 v1 "usageMetadata":{"promptTokenCount":52310,"cachedContentTokenCount":41250,"candidatesTokenCount":295,"totalTokenCount":52605}'
+          - '11:40 r15 v1 "usageMetadata":{"promptTokenCount":53120,"cachedContentTokenCount":45900,"candidatesTokenCount":341,"totalTokenCount":53461}'
+        note: "Gemini sends cachedContentTokenCount only when the call hit the cache and leaves it out on a miss (09:14)."
+  - id: ev-kb-usage-fields
+    component_id: runbooks
+    kind: log
+    title: "Tooling wiki: where each provider reports cached tokens"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "OpenRouter: usage.prompt_tokens_details.cached_tokens, sent as 0 on a miss."
+          - "Gemini REST: usageMetadata.cachedContentTokenCount, left out on a miss; Google's SDK docs call it total_cached_tokens."
+          - "The router copies the provider's count into the usage record it writes to usage-events; usage-meter turns records into cost rows."
+        note: "Last edited 2026-11-28 by Dawit."
   - id: ev-msg-meron
     component_id: agent-help
     kind: message
