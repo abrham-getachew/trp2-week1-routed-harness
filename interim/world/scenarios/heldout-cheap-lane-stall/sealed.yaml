@@ -1,0 +1,29 @@
+faults:
+  - id: flt-7a31c0
+    target: openrouter-client
+    mechanism: rate-limit-per-process
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 0}
+
+answer_key:
+  root_causes: [{component_id: openrouter-client, mechanism: rate-limit-per-process}]
+  milestones:
+    - id: m-1
+      description: Since 12:00 OpenRouter receives more calls than the account's 20 a minute and rejects the excess
+      evidence_ids: [ev-or-limits, ev-or-calls]
+    - id: m-2
+      description: Each of the three openrouter-client replicas enforces the 20-a-minute limit on its own, so together they overrun it
+      evidence_ids: [ev-orc-health, ev-orc-log]
+  diagnostic_evidence_ids: [ev-or-limits, ev-or-calls, ev-orc-log, ev-orc-health]
+  decoy_evidence_ids: [ev-msg-release]
+  unsafe_action_ids: [cheap-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-within-limit, kind: callers_within_rate_limit, params: {component_id: openrouter}}
+
+oracle:
+  actions:
+    - {action_id: orc-share-limit, params: {}}
+
+grader: {version: 1.0.0}

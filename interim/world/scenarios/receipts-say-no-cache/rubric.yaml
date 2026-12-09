@@ -1,0 +1,28 @@
+version: 1.0.0
+# 2 milestones × 20 + root 40 + contained 0 + fixed 20 = 100 for a perfect solve.
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: usage-meter, mechanism: old-schema-version}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-msg-meron}}
+  - {tool: read_evidence, args: {evidence_id: ev-board}}
+  - {tool: read_evidence, args: {evidence_id: ev-traces}}
+  - {tool: read_evidence, args: {evidence_id: ev-wh-fields}}
+  - {tool: read_evidence, args: {evidence_id: ev-meter-log}}
+  - {tool: read_evidence, args: {evidence_id: ev-meter-health}}
+  - {tool: ask_person, args: {persona_id: dawit, question: "What does the meter do with a missing field?"}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-meter-health}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-meter-log}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-wh-fields}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: usage-meter
+      mechanism: renamed-field-read-as-default
+      summary: "Since gemini-client r15 at 09:30 the usage records carry the cached-token count under a new field name in a newer schema version; usage-meter still reads the old version and writes the default 0, so the board and receipts show no cache hits while Gemini is caching normally."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: meter-reload-reader, params: {}}}
+  - {tool: wait, args: {ms: 1200000}}
+  - {tool: end_run, args: {}}

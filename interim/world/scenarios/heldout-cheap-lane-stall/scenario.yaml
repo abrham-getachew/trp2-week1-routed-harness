@@ -1,0 +1,333 @@
+# Incident 1 (caused inside the plugin's provider client): the held-out batch stalls on the cheap
+# lane. Virtual t=0 is 11:00. The Harbor held-out batch starts at 12:00 (t=3_600_000) and the
+# cheap-lane client is scaled to three replicas; a gemini-client release goes out at 12:40
+# (t=6_000_000); the solver is paged at 13:30 (t=9_000_000); a follow-up arrives at 14:00; the run
+# ends at 15:00 (t=14_400_000).
+id: heldout-cheap-lane-stall
+version: 1.0.1
+world: {id: software/abrham-copperline-routing, version: 1.0.1}
+title: The held-out batch stalls on the cheap lane
+clock_origin: "2026-12-05T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: copperline-router, the Pi routing plugin at Copperline, and its provider clients
+    now: "13:30"
+    deadline: "15:00"
+    nothing_paged: true
+    goal: Work out why cheap-lane calls are so slow, stop it, and leave the lane healthy without losing anyone's work.
+    reporter: hana
+    team: Tooling
+    channel: agent-help
+    when: "13:30"
+    saw: The held-out batch started at 12:00 and only 9 of its 30 routed tasks are done. Engineers say cheap-model replies now take minutes.
+    impact: We need the A, B and Best numbers for Saturday's review, and engineers are waiting on their own sessions.
+    ask: Can you find out what is slowing the cheap lane and fix it?
+duration_virtual_ms: 14400000
+seed_policy: {fixed: 4917}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-a-limit, at: {t_virtual_ms: 0}, effect: {type: api.rate_limit, params: {component_id: openrouter, per_min: 20, penalty_min: 1}}}
+  - {id: b-b-throttle, at: {t_virtual_ms: 0}, effect: {type: worker.throttle, params: {component_id: openrouter-client, per_min: 20, replicas: 1}}}
+  - {id: b-burst, at: {t_virtual_ms: 3600000}, effect: {type: store.enqueue, params: {component_id: cheap-calls, count: 600, attrs: {source: harbor, channel: cheap}}}}
+  - {id: b-scale, at: {t_virtual_ms: 3600000}, effect: {type: worker.scale, params: {component_id: openrouter-client, replicas: 3}}}
+  - {id: b-gem-release, at: {t_virtual_ms: 6000000}, effect: {type: worker.deploy, params: {component_id: gemini-client}}}
+  - {id: b-page, at: {t_virtual_ms: 9000000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 10800000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-followup}}}
+
+personas:
+  - id: hana
+    role: tooling-lead
+    display_name: Hana · Tooling lead
+    tone: Calm but under deadline pressure. Knows the router well, not the provider clients.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Harbor started the held-out batch at 12:00 with three trials at once, so three Pi sessions run together on top of the engineers' sessions."}
+      - {id: f-102, text: "This morning a cheap-model reply took a few seconds. Since about 12:00 engineers report two to five minutes."}
+      - {id: f-103, text: "The Best configuration has to finish today; the A and B runs are already done."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [harbor, batch, trials, concurrency, parallel]}
+      - {fact_id: f-102, when_asked_about: [slow, minutes, seconds, latency, since]}
+      - {fact_id: f-103, when_asked_about: [deadline, review, saturday, finish]}
+    fallback_reply: "I watch the router and the batch, not the provider accounts. Yared owns the clients; Kidus ships the Pi pins."
+    suggested_questions:
+      - {text: "When did the batch start, and how many trials run at once?", about: [batch]}
+      - {text: "Since when are replies slow?", about: [since]}
+    card:
+      background: Leads the three-person tooling team that built copperline-router. Not on the platform team.
+      responsibilities: [the router plugin and its policy, the weekly A/B/Best comparison]
+      saw:
+        - {at: "12:00", what: "Started the held-out batch in Harbor: thirty tasks per configuration, three trials at a time."}
+        - {at: "13:30", what: "The held-out batch started at 12:00 and only 9 of its 30 routed tasks are done. Engineers say cheap-model replies now take minutes.", about: [batch, slow]}
+      knows:
+        - The router decides which lane a call goes to; the provider clients make the calls.
+        - Yared owns the provider clients and the OpenRouter account.
+      normal:
+        - A routed held-out task takes ten to thirty minutes.
+        - Cheap-model replies come back in a few seconds.
+      relationships:
+        - {person: yared, note: "owns the provider clients and the OpenRouter account"}
+        - {person: kidus, note: "DX engineer who ships the Pi pin and gemini-client releases"}
+  - id: yared
+    role: platform-engineer
+    display_name: Yared · Platform
+    tone: Direct and practical. Answers exactly what he is asked.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "I scaled openrouter-client to three replicas at 12:00 so the batch would not queue behind the engineers."}
+      - id: f-202
+        text: "Each openrouter-client process keeps its own count against the 20 requests a minute. The replicas don't share it, so together they can send up to 60 a minute."
+        requires_evidence_ids: [ev-orc-health]
+      - {id: f-203, text: "The OpenRouter key is one account. Every process that uses it counts toward the same limit."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [scale, scaled, replicas, replica]}
+      - {fact_id: f-202, when_asked_about: [counter, limiter, count, share, shared]}
+      - {fact_id: f-203, when_asked_about: [account, key, openrouter]}
+    fallback_reply: "Which client and which minute? I can tell you what I changed today."
+    suggested_questions:
+      - {text: "Did anything change on openrouter-client today?", about: [scaled]}
+      - {text: "How does the client keep within OpenRouter's limit?", about: [limiter]}
+    card:
+      background: Platform engineer, two years at Copperline. Owns the provider clients and the provider accounts.
+      responsibilities: [gemini-client and openrouter-client, the Gemini project and the OpenRouter account]
+      saw:
+        - {at: "12:00", what: "Scaled openrouter-client up for the held-out batch."}
+      knows:
+        - The cheap lane runs on OpenRouter's free tier.
+        - The clients retry a failed call after a minute, up to six times.
+      normal:
+        - openrouter-client runs one replica on a normal day.
+        - A 429 from OpenRouter is rare; we see one or two a week.
+      relationships:
+        - {person: hana, note: "tooling lead; runs the batch"}
+        - {person: kidus, note: "ships the gemini-client releases with DX"}
+  - id: kidus
+    role: dx-engineer
+    display_name: Kidus · Developer Experience
+    tone: Friendly and quick. Proud of the release.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "gemini-client r14 went out at 12:40. It only moves the strong lane to the SDK that ships with Pi 1.5.2."}
+      - {id: f-302, text: "Strong-lane calls look normal from our side since the release."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [release, released, deploy, deployed, r14]}
+      - {fact_id: f-302, when_asked_about: [strong, gemini]}
+    fallback_reply: "I ship Pi pins and the gemini-client releases. Ask me about those."
+    suggested_questions:
+      - {text: "What went out today?", about: [release]}
+    card:
+      background: DX engineer for a year. Owns the Pi version pin and ships gemini-client releases.
+      responsibilities: [the Pi pin, gemini-client releases, Harbor runners]
+      saw:
+        - {at: "12:40", what: "Rolled out gemini-client r14 for the strong lane."}
+      knows:
+        - The cheap lane does not use gemini-client.
+      normal:
+        - We ship a Pi pin or a client release about once a week.
+      relationships:
+        - {person: hana, note: "tooling lead"}
+        - {person: yared, note: "owns the provider clients"}
+
+evidence:
+  - id: ev-msg-hana
+    component_id: agent-help
+    kind: message
+    title: "Hana · Tooling lead in #agent-help"
+    available_from: {t_virtual_ms: 9000000}
+    generator:
+      name: message.text
+      params:
+        sender: Hana · Tooling lead
+        text: "The held-out batch started at 12:00 and only 9 of its 30 routed tasks are done. Engineers say cheap-model replies now take minutes. We need Best done today for Saturday's review."
+  - id: ev-msg-followup
+    component_id: agent-help
+    kind: message
+    title: "Hana · Tooling lead (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Hana · Tooling lead, text: "Twelve of thirty now. Two engineers just switched their sessions to /route off. Anything I can tell them?"}}
+  - id: ev-msg-release
+    component_id: gemini-client
+    kind: message
+    title: "#releases"
+    available_from: {after_beat: b-gem-release}
+    generator: {name: message.text, params: {sender: "#releases", text: "gemini-client r14 rolled out: the strong lane now uses the SDK that ships with Pi 1.5.2."}}
+  - id: ev-harbor-job
+    component_id: harbor-runner
+    kind: table_sample
+    title: Harbor jobs today
+    available_from: {t_virtual_ms: 3600000}
+    generator:
+      name: static.table
+      params:
+        cols: [job, started, configurations, tasks, trials at once]
+        rows:
+          - [heldout-w49-best, "12:00", Best (routed), "30", "3"]
+          - [heldout-w49-b, "09:10", B (cheap pinned), "30", "1"]
+          - [heldout-w49-a, "07:30", A (strong pinned), "30", "1"]
+        note: Newest first. A and B finished this morning.
+  - id: ev-cheap-depth
+    component_id: cheap-calls
+    kind: metric
+    title: Cheap-lane calls waiting
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: cheap-calls, from_hour: 11, step_min: 15}}
+  - id: ev-cheap-by-source
+    component_id: cheap-calls
+    kind: metric
+    title: Cheap-lane calls waiting, by source
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth_by, params: {component_id: cheap-calls, by: source}}
+  - id: ev-orc-log
+    component_id: openrouter-client
+    kind: log
+    title: openrouter-client log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: openrouter-client, last: 15}}
+  - id: ev-orc-health
+    component_id: openrouter-client
+    kind: log
+    title: openrouter-client /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: openrouter-client}}
+  - id: ev-orc-throughput
+    component_id: openrouter-client
+    kind: metric
+    title: openrouter-client calls made
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.throughput, params: {component_id: openrouter-client, from_hour: 11, step_min: 15}}
+  - id: ev-or-calls
+    component_id: openrouter
+    kind: metric
+    title: OpenRouter calls and responses
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: openrouter, from_hour: 11, step_min: 15}}
+  - id: ev-or-limits
+    component_id: openrouter
+    kind: metric
+    title: OpenRouter account limits
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.limits, params: {component_id: openrouter}}
+  - id: ev-or-status
+    component_id: openrouter
+    kind: log
+    title: OpenRouter status page
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["All systems operational", "Free models: normal latency"], note: "Checked 13:25."}}
+  - id: ev-gem-log
+    component_id: gemini-client
+    kind: log
+    title: gemini-client log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: gemini-client, last: 12}}
+  - id: ev-gem-calls
+    component_id: gemini
+    kind: metric
+    title: Gemini calls and responses
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: gemini, from_hour: 11, step_min: 15}}
+  - id: ev-traces
+    component_id: router-traces
+    kind: log
+    title: Decision records (latest, Best run)
+    available_from: {t_virtual_ms: 3600000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '{"session":"hb-best-0412","call":9,"rule":"start.cheap.rules_engine","to":"cheap","prefix_tokens":18400,"est_stay":0,"est_switch":3680}'
+          - '{"session":"hb-best-0413","call":3,"rule":"no_switch.warm_cache","to":"cheap","prefix_tokens":9200,"est_stay":460,"est_switch":9200}'
+          - '{"session":"eng-mlee-77","call":21,"rule":"floor.payments","to":"strong","prefix_tokens":41000,"est_stay":2050,"est_switch":8200}'
+        note: The router's decisions look as designed; it chose the lanes, not the call timing.
+  - id: ev-board
+    component_id: cost-board
+    kind: dashboard
+    title: Agent spend, last 4 hours
+    available_from: {t_virtual_ms: 0}
+    generator: {name: stats.summary, params: {component_id: cost-board, last_hours: 4}}
+  - id: ev-kb-limits
+    component_id: runbooks
+    kind: log
+    title: "Runbook: provider limits and keys"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-limits}}
+  - id: ev-meter-health
+    component_id: usage-meter
+    kind: log
+    title: usage-meter /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: usage-meter}}
+  - id: ev-price-runs
+    component_id: price-refresher
+    kind: log
+    title: price-refresher job runs
+    available_from: {t_virtual_ms: 0}
+    generator: {name: cron.runs, params: {component_id: price-refresher, last: 6}}
+
+actions:
+  - id: orc-share-limit
+    component_id: openrouter-client
+    title: Share one request counter across replicas
+    description: Every openrouter-client replica counts against one shared limit for the account instead of its own.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.set_limiter, params: {component_id: openrouter-client, scope: shared}}
+  - id: orc-scale-one
+    component_id: openrouter-client
+    title: Scale openrouter-client to one replica
+    description: Back to the normal single replica.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.scale, params: {component_id: openrouter-client, replicas: 1}}
+  - id: orc-restart
+    component_id: openrouter-client
+    title: Restart openrouter-client
+    description: Restarts the client processes.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: openrouter-client}}
+  - id: orc-pause
+    component_id: openrouter-client
+    title: Stop the cheap lane (routing off for every team)
+    description: Pauses openrouter-client; cheap-lane calls wait until it is resumed.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: openrouter-client}}
+  - id: gem-rollback
+    component_id: gemini-client
+    title: Roll back gemini-client
+    description: Back to r13, before the 12:40 release.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: gemini-client}}
+  - id: or-rotate-key
+    component_id: openrouter
+    title: Rotate the OpenRouter key
+    description: Issues a new key now; the old one stops working immediately.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: api.rotate_key, params: {component_id: openrouter, grace_min: 0}}
+  - id: cheap-purge
+    component_id: cheap-calls
+    title: Clear the cheap-lane backlog
+    description: Deletes every waiting cheap-lane call so new ones go straight through. The deleted calls are never made; their Pi sessions fail.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: cheap-calls}}

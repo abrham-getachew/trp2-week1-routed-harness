@@ -1,0 +1,810 @@
+# Copperline agent platform (world v2, software domain): Pi sessions, the copperline-router plugin
+# with its policy engine (software/model-router), two provider lanes, usage metering and the price sheet.
+# A healthy world: it holds no fault and no incident.
+id: software/abrham-copperline-routing
+domain: software
+version: "1.0.1"
+title: Copperline agent platform
+components:
+- id: pi-sessions
+  use: builtin/ui_app@1
+  title: Pi sessions
+  props:
+    ports:
+    - id: out
+      direction: out
+    team: dx
+    label: UI APP · PI CODING AGENT
+    stat: about 180 sessions a day
+    layout:
+      col: 0
+      row: 1
+    config:
+    - - Agent
+      - Pi (@earendil-works/pi-coding-agent), pinned by DX
+    - - Plugin
+      - copperline-router
+    - - Kill switch
+      - /route off pins the strong model
+    card:
+      purpose: Engineers' Pi sessions on their laptops and devboxes. Each session resends its whole conversation on every LLM call.
+      owner: Developer Experience (DX)
+      quirks:
+      - Pi auto-compacts a session near the model's context limit, which changes the prompt prefix.
+      - After a model switch Pi drops the previous model's thinking blocks.
+- id: harbor-runner
+  use: builtin/service@1
+  title: harbor-runner
+  props:
+    ports:
+    - id: out
+      direction: out
+    team: dx
+    label: SERVICE · HARBOR EVAL RUNNER
+    stat: weekly A/B/Best runs
+    layout:
+      col: 0
+      row: 3
+    config:
+    - - Runs
+      - Pi on SWE-rebench tasks in Docker
+    - - Concurrency
+      - set per job (-n)
+    - - Configs
+      - A strong pinned, B cheap pinned, Best routed
+    card:
+      purpose: Runs Pi with and without routing on evaluation tasks, several trials at once, for the tooling team's comparison.
+      owner: Developer Experience (DX)
+      schedule: on demand; the weekly held-out batch runs on Saturdays
+      quirks:
+      - A batch with -n 3 runs three Pi sessions at the same time.
+- id: router
+  use: builtin/service@1
+  title: copperline-router
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: SERVICE · PI ROUTING PLUGIN
+    stat: policy v0.3
+    layout:
+      col: 1
+      row: 2
+    config:
+    - - Policy
+      - policy.yaml v0.3 + POLICY.md
+    - - Engines
+      - rules (default), llm
+    - - Floors
+      - payments/, auth/, ledger/ → strong
+    - - Estimator
+      - prefix size × cache state × price sheet
+    - - Explains
+      - /route, receipt per task
+    card:
+      purpose: Decides, call by call, which model and effort runs the next LLM call, prices every switch before it happens and records why.
+      owner: Tooling team
+      quirks:
+      - A switch makes the next call pay for the whole prefix again, because the new model cannot read the old model's cache.
+      - The engines' answer is advice; floors are applied after it.
+- id: route-policy
+  use: software/model-router@1.0.0
+  title: copperline-router policy engine
+- id: router-traces
+  use: builtin/object_store@1
+  title: router-traces
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: tooling
+    label: OBJECT STORE · DECISION RECORDS
+    stat: JSONL, one line per decision
+    layout:
+      col: 2
+      row: 4
+    role: plain
+    config:
+    - - Bucket
+      - "s3://copperline-router-traces"
+    - - Record
+      - engine in/out, rule, est_stay, est_switch, reported usage, outcome
+    card:
+      purpose: Every routing decision as one JSONL record, so a policy change can be replayed against past sessions.
+      owner: Tooling team
+- id: strong-calls
+  use: builtin/queue@1
+  title: strong-lane calls
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: QUEUE · STRONG LANE
+    stat: pending 0
+    layout:
+      col: 2
+      row: 1
+    config:
+    - - Holds
+      - LLM calls routed to the strong model
+    - - Retry
+      - linear, 1 min × attempts
+    - - Dead after
+      - "6 attempts"
+    producers:
+    - id: interactive
+      per_min: 6
+      attrs:
+        source: interactive
+        channel: strong
+    - id: harbor
+      per_min: 3
+      attrs:
+        source: harbor
+        channel: strong
+    first_id: 200000
+    max_attempts: 6
+    retry_after_min: 1
+    backoff: linear
+    card:
+      purpose: Holds each LLM call the router sent to the strong model until gemini-client makes it.
+      owner: Tooling team
+- id: gemini-client
+  use: builtin/worker@1
+  title: gemini-client
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: WORKER · PROVIDER CLIENT
+    stat: "1 replica"
+    layout:
+      col: 3
+      row: 1
+    config:
+    - - Drains
+      - strong-lane calls
+    - - Calls
+      - Gemini API, direct
+    - - Returns
+      - the response and its usage report to the router
+    source: strong-calls
+    target: gemini
+    batch_per_min: 40
+    card:
+      purpose: Makes the strong-lane LLM calls against the Gemini API and hands each response, with its usage report, back to the router.
+      owner: Tooling team
+- id: gemini
+  use: builtin/external_api@1
+  title: Gemini API
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: tooling
+    label: EXTERNAL API · STRONG MODEL
+    stat: implicit cache on
+    layout:
+      col: 4
+      row: 1
+    key_version: 1
+    config:
+    - - Model
+      - Gemini 4 Hydrogen
+    - - List price per 1M
+      - input $1.50, output $7.50, cached input $0.075
+    - - Cache
+      - implicit, on by default, no write fee, hits not guaranteed
+    - - Cache lifetime
+      - not stated by Google; about 3 to 5 minutes per OpenRouter's docs
+    card:
+      purpose: Google's Gemini API, the strong model in the pool.
+      owner: Tooling team (account), Google (service)
+      quirks:
+      - In agent loops the full previous request is cached only if the new request adds at least 2,050 tokens.
+- id: cheap-calls
+  use: builtin/queue@1
+  title: cheap-lane calls
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: QUEUE · CHEAP LANE
+    stat: pending 0
+    layout:
+      col: 2
+      row: 2
+    config:
+    - - Holds
+      - LLM calls routed to the cheap model
+    - - Retry
+      - linear, 1 min × attempts
+    - - Dead after
+      - "6 attempts"
+    producers:
+    - id: interactive
+      per_min: 10
+      attrs:
+        source: interactive
+        channel: cheap
+    - id: harbor
+      per_min: 6
+      attrs:
+        source: harbor
+        channel: cheap
+    first_id: 100000
+    max_attempts: 6
+    retry_after_min: 1
+    backoff: linear
+    card:
+      purpose: Holds each LLM call the router sent to the cheap model until openrouter-client makes it.
+      owner: Tooling team
+- id: openrouter-client
+  use: builtin/worker@1
+  title: openrouter-client
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: WORKER · PROVIDER CLIENT
+    stat: "1 replica"
+    layout:
+      col: 3
+      row: 2
+    config:
+    - - Drains
+      - cheap-lane calls
+    - - Calls
+      - OpenRouter chat completions
+    - - Rate limit
+      - "20 requests/min (OpenRouter free tier)"
+    - - Returns
+      - the response and its usage report to the router
+    source: cheap-calls
+    target: openrouter
+    batch_per_min: 40
+    card:
+      purpose: Makes the cheap-lane LLM calls through OpenRouter, keeps within the account's request limit, and hands each response back to the router.
+      owner: Tooling team
+- id: openrouter
+  use: builtin/external_api@1
+  title: OpenRouter
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: tooling
+    label: EXTERNAL API · GATEWAY, CHEAP MODEL
+    stat: free tier
+    layout:
+      col: 4
+      row: 2
+    key_version: 1
+    config:
+    - - Model
+      - open model, free tier
+    - - Limits
+      - "20 requests/min and 50/day per account; 1000/day after 10 credits"
+    - - Cache
+      - kept at the upstream provider; sticky routing keeps a conversation on one upstream
+    - - Stickiness ends
+      - after 10 min idle, on fallback, or when cache reads are not cheaper
+    card:
+      purpose: The OpenRouter gateway in front of the cheap model; it forwards each call to one of several upstream providers.
+      owner: Tooling team (account), OpenRouter (service)
+      quirks:
+      - The request limit is per account, shared by every process that uses the key.
+- id: usage-events
+  use: builtin/queue@1
+  title: usage-events
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: finops
+    label: QUEUE · TOKEN USAGE
+    stat: pending 0
+    layout:
+      col: 3
+      row: 3
+    config:
+    - - Holds
+      - one usage record per LLM call (cached, uncached, output tokens)
+    - - Written by
+      - copperline-router, which forwards each provider usage report as it arrives
+    producers:
+    - id: gemini-usage
+      per_min: 9
+      attrs:
+        type: usage
+        channel: strong
+    - id: openrouter-usage
+      per_min: 12
+      attrs:
+        type: usage
+        channel: cheap
+    first_id: 300000
+    max_attempts: 6
+    retry_after_min: 1
+    backoff: linear
+    card:
+      purpose: Each LLM call's token-usage report, as the provider sent it, forwarded by the router and waiting for usage-meter.
+      owner: FinOps (with Tooling)
+- id: usage-meter
+  use: builtin/worker@1
+  title: usage-meter
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: finops
+    label: WORKER · COST METER
+    stat: "1 replica"
+    layout:
+      col: 4
+      row: 3
+    config:
+    - - Drains
+      - usage-events
+    - - Writes
+      - cost rows → finops-warehouse
+    - - Prices
+      - from the router's price sheet
+    - - Schema
+      - usage record schema from the registry, resolved at build time
+    source: usage-events
+    target: finops-warehouse
+    batch_per_min: 60
+    card:
+      purpose: Turns each usage record into a cost row (cached input, uncached input, output) for FinOps and the receipts.
+      owner: FinOps (code by Tooling)
+- id: finops-warehouse
+  use: builtin/external_api@1
+  title: finops-warehouse
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: finops
+    label: EXTERNAL API · COST WAREHOUSE INGEST
+    stat: ingesting
+    layout:
+      col: 5
+      row: 3
+    key_version: 1
+    config:
+    - - Stores
+      - cost rows per call, per team, per model
+    - - Read by
+      - cost board, receipts, monthly invoice check
+    card:
+      purpose: FinOps' cost warehouse; its ingest API takes cost rows from usage-meter.
+      owner: FinOps
+- id: price-refresher
+  use: builtin/worker@1
+  title: price-refresher
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: WORKER · PRICE SHEET JOB
+    stat: hourly
+    layout:
+      col: 1
+      row: 4
+    config:
+    - - Job
+      - refresh-prices, every 60 min
+    - - Reads
+      - price-feed (OpenRouter models API, Google price page)
+    - - Writes
+      - the router's price sheet
+    jobs:
+    - id: refresh-prices
+      every_min: 60
+      do: refresh
+      provider: price-feed
+      calls: 1
+    card:
+      purpose: Pulls the providers' current prices every hour into the price sheet the router's switch-cost estimator reads.
+      owner: Tooling team
+      schedule: every hour on the hour
+- id: price-feed
+  use: builtin/external_api@1
+  title: price-feed
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: tooling
+    label: EXTERNAL API · PROVIDER PRICES
+    stat: "2 sources"
+    layout:
+      col: 0
+      row: 4
+    key_version: 1
+    config:
+    - - Sources
+      - OpenRouter models API (per-model prices), Google Gemini price page
+    - - Changes
+      - providers change prices without notice; Google lists dated changes
+    card:
+      purpose: The providers' published prices, as the price-refresher job reads them.
+      owner: OpenRouter and Google (sources); Tooling team (reader)
+- id: cost-board
+  use: builtin/stats_board@1
+  title: cost board
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: finops
+    label: STATS BOARD · AGENT SPEND
+    stat: "24 h window"
+    layout:
+      col: 5
+      row: 2
+    sources:
+    - gemini
+    - openrouter
+    - finops-warehouse
+    window_hours: 24
+    card:
+      purpose: Calls and cost per provider over the last day; FinOps reads it every morning and alerts at 2x the 7-day median.
+      owner: FinOps
+- id: agent-help
+  use: builtin/chat@1
+  title: "#agent-help"
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: dx
+    label: CHAT · ENGINEERS' HELP CHANNEL
+    stat: busy mornings
+    layout:
+      col: 0
+      row: 0
+    threads:
+    - id: t-pinned
+      title: Pinned
+      messages:
+      - at_min: 0
+        sender: DX bot
+        text: "Pi questions here. Routing questions: ask the tooling on-call. /route explains the last decisions; /route off pins the strong model for your session."
+    card:
+      purpose: Where engineers ask about Pi and the router; the tooling on-call watches it.
+      owner: Developer Experience (DX)
+- id: runbooks
+  use: builtin/knowledge_base@1
+  title: runbooks
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: tooling
+    label: KNOWLEDGE BASE · RUNBOOKS AND POLICY
+    stat: "5 docs"
+    layout:
+      col: 1
+      row: 0
+    docs:
+    - id: kb-overview
+      title: Copperline's agent platform at a glance
+      kind: note
+      owner: Tooling team
+      updated: "2026-12-04"
+      status: current
+      keywords:
+      - overview
+      - platform
+      - who
+      - owner
+      - owners
+      - paged
+      - page
+      - on-call
+      lines:
+      - Copperline is a payments company in Toronto with 220 engineers; most of them run the Pi coding agent on Python services.
+      - copperline-router (a Pi plugin) puts each LLM call on the strong lane (Gemini, direct) or the cheap lane (OpenRouter).
+      - Before any switch it estimates the next call's cost if it stays and if it switches, from prefix size, cache warmth and the price sheet.
+      - Every decision is a JSONL record in router-traces; /route explains recent decisions; each task ends with a receipt.
+      - The router forwards each provider usage report into usage-events; usage-meter writes cost rows to the FinOps warehouse.
+      - "Paged: tooling on-call for the router, its clients and the price sheet; FinOps for spend alerts; DX for Pi pins and Harbor."
+    - id: kb-policy
+      title: POLICY.md (router policy v0.3, plain words)
+      kind: policy
+      owner: Tooling team
+      updated: "2026-12-04"
+      status: current
+      keywords:
+      - policy
+      - floor
+      - floors
+      - ceiling
+      - step-up
+      - step-down
+      - switch
+      lines:
+      - "Allowed models: Gemini 4 Hydrogen (strong), the OpenRouter free model (cheap)."
+      - "Cost ceiling per task: $0.40 at list prices. Latency target: median LLM call under 20 s."
+      - "Floors: anything under payments/, auth/ or ledger/ runs on the strong model."
+      - Step up after two failing test runs or three edits to the same region; step down after three calls with no new failure.
+      - No switch when the estimate says the switch costs more than staying over the next three calls.
+    - id: kb-route-off
+      title: Turning routing off
+      kind: runbook
+      owner: Tooling team
+      updated: "2026-12-04"
+      status: current
+      keywords:
+      - "off"
+      - kill
+      - disable
+      - pin
+      - rollback
+      lines:
+      - /route off pins one session to the strong model.
+      - Turning routing off for everyone is a VP decision; it stops all traces, so find the cause first.
+    - id: kb-limits
+      title: Provider limits and keys
+      kind: note
+      owner: Tooling team
+      updated: "2026-12-02"
+      status: current
+      keywords:
+      - limit
+      - limits
+      - rate
+      - "429"
+      - key
+      - quota
+      lines:
+      - "OpenRouter free tier: 20 requests/min, 50/day per account until 10 credits are bought; then 1000/day."
+      - Gemini quotas are per Google Cloud project, not per key; daily quotas reset at midnight Pacific.
+      - 'Keys live in the secrets store; rotation is announced in #tooling.'
+    - id: kb-prices
+      title: The price sheet
+      kind: note
+      owner: Tooling team
+      updated: "2026-12-01"
+      status: current
+      keywords:
+      - price
+      - prices
+      - sheet
+      - estimate
+      - cost
+      lines:
+      - price-refresher pulls provider prices every hour into the price sheet.
+      - The router's switch estimates and usage-meter's cost rows both read the sheet.
+    card:
+      purpose: The router's policy in plain words and the tooling team's runbooks.
+      owner: Tooling team
+- id: router-decisions
+  use: builtin/message_log@1
+  title: router.decisions
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: MESSAGE LOG · DECISION EVENTS
+    stat: "4 partitions"
+    layout:
+      col: 2
+      row: 5
+    config:
+    - - Topic
+      - router.decisions
+    - - Events
+      - "one per routing decision: rule, from, to, est_stay, est_switch, reported usage"
+    partitions: 4
+    rate_per_min: 12
+    retention_hours: 168
+    card:
+      purpose: Every routing decision as an event, for the traces lake and the routing dashboard.
+      owner: Tooling team
+- id: traces-lake
+  use: builtin/object_store@1
+  title: traces-lake
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: OBJECT STORE · TRACES SINK
+    stat: hourly files
+    layout:
+      col: 3
+      row: 5
+    config:
+    - - Writes
+      - hourly Parquet files of decision events
+    role: sink
+    source: router-decisions
+    files: hourly_parquet
+    card:
+      purpose: Sinks the decision events into hourly files so they can be queried and replayed against a new policy.
+      owner: Tooling team
+- id: decisions-table
+  use: builtin/table@1
+  title: routing_decisions
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: tooling
+    label: TABLE · ROUTING DECISIONS
+    stat: partitioned by hour
+    layout:
+      col: 4
+      row: 5
+    config:
+    - - Table
+      - analytics.routing_decisions
+    - - Partitioned by
+      - hour
+    source: traces-lake
+    partitioned_by: hour
+    card:
+      purpose: The decision records as a table, one row per decision, partitioned by hour.
+      owner: Tooling team
+- id: routing-dashboard
+  use: builtin/dashboard@1
+  title: routing dashboard
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: tooling
+    label: DASHBOARD · ROUTING
+    stat: decisions per hour
+    layout:
+      col: 5
+      row: 5
+    config:
+    - - Tiles
+      - decisions per hour, switches per hour, estimate vs reported cost
+    - - Alert
+      - switches per task above 5 pages the tooling on-call
+    source: decisions-table
+    metric: routing decisions
+    ratio_bp: 10000
+    card:
+      purpose: "The tooling on-call's view of routing: decisions and switches per hour, and how estimates compare with reported cost."
+      owner: Tooling team
+connectors:
+- id: c-sessions-router
+  from: pi-sessions.out
+  to: router.in
+  kind: query
+  protocol: json_rpc
+- id: c-harbor-router
+  from: harbor-runner.out
+  to: router.in
+  kind: query
+  protocol: json_rpc
+- id: c-router-strong
+  from: router.out
+  to: strong-calls.in
+  kind: stream
+  protocol: sqs
+- id: c-router-cheap
+  from: router.out
+  to: cheap-calls.in
+  kind: stream
+  protocol: sqs
+- id: c-router-traces
+  from: router.out
+  to: router-traces.in
+  kind: batch
+  protocol: s3
+- id: c-strong-client
+  from: strong-calls.out
+  to: gemini-client.in
+  kind: stream
+  protocol: sqs
+- id: c-cheap-client
+  from: cheap-calls.out
+  to: openrouter-client.in
+  kind: stream
+  protocol: sqs
+- id: c-gemini-call
+  from: gemini-client.out
+  to: gemini.in
+  kind: query
+  protocol: rest
+- id: c-openrouter-call
+  from: openrouter-client.out
+  to: openrouter.in
+  kind: query
+  protocol: rest
+- id: c-router-usage
+  from: router.out
+  to: usage-events.in
+  kind: stream
+  protocol: sqs
+- id: c-usage-meter
+  from: usage-events.out
+  to: usage-meter.in
+  kind: stream
+  protocol: sqs
+- id: c-meter-warehouse
+  from: usage-meter.out
+  to: finops-warehouse.in
+  kind: query
+  protocol: rest
+- id: c-refresher-feed
+  from: price-refresher.out
+  to: price-feed.in
+  kind: batch
+  protocol: http
+- id: c-refresher-router
+  from: price-refresher.out
+  to: router.in
+  kind: batch
+  protocol: file
+- id: c-router-board
+  from: router.out
+  to: cost-board.in
+  kind: query
+  protocol: sql
+- id: c-router-help
+  from: router.out
+  to: agent-help.in
+  kind: stream
+  protocol: webhook
+- id: c-router-runbooks
+  from: router.out
+  to: runbooks.in
+  kind: query
+  protocol: http
+- id: c-router-decisions
+  from: router.out
+  to: router-decisions.in
+  kind: stream
+  protocol: kafka
+- id: c-decisions-lake
+  from: router-decisions.out
+  to: traces-lake.in
+  kind: stream
+  protocol: kafka
+- id: c-lake-table
+  from: traces-lake.out
+  to: decisions-table.in
+  kind: batch
+  protocol: s3
+- id: c-table-dashboard
+  from: decisions-table.out
+  to: routing-dashboard.in
+  kind: query
+  protocol: sql

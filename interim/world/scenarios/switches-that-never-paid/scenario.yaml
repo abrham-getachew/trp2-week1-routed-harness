@@ -1,0 +1,312 @@
+# Incident 3 (caused inside the plugin's switch-cost estimate): the router keeps switching to the
+# cheap model, and receipts say the switches cost more than staying. Virtual t=0 is 08:00.
+# price-refresher r8 ships at 08:20; the cheap model's price changes at 09:00; openrouter-client r9
+# goes out at 10:40 (t=9_600_000); the solver is paged at 11:30 (t=12_600_000); a follow-up arrives
+# at 12:10; the run ends at 13:00 (t=18_000_000).
+id: switches-that-never-paid
+version: 1.0.1
+world: {id: software/abrham-copperline-routing, version: 1.0.1}
+title: The switches that never paid
+clock_origin: "2026-12-07T08:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: copperline-router, the Pi routing plugin at Copperline, and its price sheet
+    now: "11:30"
+    deadline: "13:00"
+    nothing_paged: true
+    goal: Work out why the router's switches cost more than staying, fix it, and keep routing on for the teams that rely on it.
+    reporter: liya
+    team: Reporting
+    channel: agent-help
+    when: "11:30"
+    saw: "/route says my session switched to the cheap model six times this morning to save money, but my receipt says the task cost $0.52, more than the $0.31 it estimated for staying on Gemini."
+    impact: Engineers are starting to switch routing off for their sessions, and the tooling lead is asking whether to turn it off for everyone before lunch.
+    ask: Is the router broken? Please find out and fix it.
+duration_virtual_ms: 18000000
+seed_policy: {fixed: 8352}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-orc-release, at: {t_virtual_ms: 9600000}, effect: {type: worker.deploy, params: {component_id: openrouter-client}}}
+  - {id: b-page, at: {t_virtual_ms: 12600000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 15000000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-followup}}}
+
+personas:
+  - id: liya
+    role: software-engineer
+    display_name: Liya · Reporting team
+    tone: Annoyed but fair. Uses Pi all day; not on the tooling team.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Each time /route said 'stepped down: three calls without a new failure', and a few calls later 'stepped up: tests failed twice'."}
+      - {id: f-102, text: "The task was a CSV export bug under reports/. Nothing under payments/ or ledger/."}
+      - {id: f-103, text: "It started this morning. Last week my receipts said routing saved money on tasks like this."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [route, rule, said, why]}
+      - {fact_id: f-102, when_asked_about: [task, path, payments, reports]}
+      - {fact_id: f-103, when_asked_about: [started, week, before]}
+    fallback_reply: "I only see what /route and the receipt tell me. Hana runs the router."
+    suggested_questions:
+      - {text: "What did /route say each time it switched?", about: [route]}
+      - {text: "What was the task?", about: [task]}
+    card:
+      background: Software engineer on the reporting team for four years. Uses Pi for most bug fixes. Not on the tooling team.
+      responsibilities: [the reports service and its CSV exports]
+      saw:
+        - {at: "10:55", what: "My Pi session finished the CSV export fix and printed its receipt."}
+        - {at: "11:30", what: "/route says my session switched to the cheap model six times this morning to save money, but my receipt says the task cost $0.52, more than the $0.31 it estimated for staying on Gemini.", about: [route, receipt]}
+      knows:
+        - The receipt marks the pinned-strong cost as an estimate.
+        - Hana's team owns the router.
+      normal:
+        - A task like this costs me twenty to forty cents, and the receipt says routing saved a bit.
+      relationships:
+        - {person: hana, note: "tooling lead; owns the router"}
+  - id: hana
+    role: tooling-lead
+    display_name: Hana · Tooling lead
+    tone: Calm, protective of the router, wants evidence before turning anything off.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "price-refresher r8 went out at 08:20. It keeps a local copy of the price sheet so an outage at a provider can't leave the router without prices."}
+      - id: f-202
+        text: "If the job keeps answering from that local copy, the sheet never moves, even though every run reports success."
+        requires_evidence_ids: [ev-price-fresh]
+      - {id: f-203, text: "The router's switch estimate uses the sheet's per-model prices. With a cheap price that's too low, it thinks a switch pays when it doesn't."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [refresher, r8, copy, local]}
+      - {fact_id: f-202, when_asked_about: [success, succeeded, moves, never]}
+      - {fact_id: f-203, when_asked_about: [estimate, estimates, pays, sheet]}
+    fallback_reply: "Which session and which decision? The traces will tell us what the router believed."
+    suggested_questions:
+      - {text: "What changed in the router's price sheet job?", about: [refresher]}
+      - {text: "How does the router estimate a switch?", about: [estimate]}
+    card:
+      background: Leads the three-person tooling team that built copperline-router.
+      responsibilities: [the router plugin, its policy and the price sheet job]
+      saw:
+        - {at: "08:20", what: "Rolled out price-refresher r8."}
+        - {at: "11:20", what: "Two engineers in #agent-help asked whether routing is broken."}
+      knows:
+        - The router writes every decision, with its stay and switch estimates, to router-traces.
+        - Yared owns the provider clients.
+      normal:
+        - The price sheet refreshes every hour on the hour.
+        - A routed task usually costs less than the pinned-strong estimate on its receipt.
+      relationships:
+        - {person: liya, note: "engineer on the reporting team"}
+        - {person: yared, note: "owns the provider clients"}
+  - id: yared
+    role: platform-engineer
+    display_name: Yared · Platform
+    tone: Direct and practical.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "openrouter-client r9 went out at 10:40. It only changes how retries back off after a 429."}
+      - {id: f-302, text: "OpenRouter itself has been fine all morning."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [release, r9, deploy, retries]}
+      - {fact_id: f-302, when_asked_about: [openrouter, status, fine]}
+    fallback_reply: "I own the provider clients. Ask me about those."
+    suggested_questions:
+      - {text: "Did anything change on the cheap lane today?", about: [release]}
+    card:
+      background: Platform engineer, two years at Copperline. Owns the provider clients and accounts.
+      responsibilities: [gemini-client and openrouter-client, the provider accounts]
+      saw:
+        - {at: "10:40", what: "Rolled out openrouter-client r9."}
+      knows:
+        - The provider clients make the calls the router chooses; they don't decide anything.
+      normal:
+        - A provider client release goes out about once a week.
+      relationships:
+        - {person: hana, note: "tooling lead"}
+
+evidence:
+  - id: ev-msg-liya
+    component_id: agent-help
+    kind: message
+    title: "Liya · Reporting team in #agent-help"
+    available_from: {t_virtual_ms: 12600000}
+    generator:
+      name: message.text
+      params:
+        sender: Liya · Reporting team
+        text: "/route says my session switched to the cheap model six times this morning to save money, but my receipt says the task cost $0.52, more than the $0.31 it estimated for staying on Gemini. Is the router broken?"
+  - id: ev-msg-followup
+    component_id: agent-help
+    kind: message
+    title: "#agent-help (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Hana · Tooling lead, text: "Three more receipts like Liya's. Should I turn routing off for everyone before lunch?"}}
+  - id: ev-receipt
+    component_id: pi-sessions
+    kind: log
+    title: "Receipt, Liya's session rpt-5512"
+    available_from: {t_virtual_ms: 11700000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "Task rpt-5512 (reports/export.py): passed"
+          - "Model mix: strong 9 calls, cheap 14 calls; switches: 6"
+          - "Cost: $0.52 (cached input $0.03, uncached input $0.41, output $0.08)"
+          - "Cache hit rate: 22%"
+          - "If pinned to the strong model: $0.31 (estimate)"
+  - id: ev-traces
+    component_id: router-traces
+    kind: log
+    title: Decision records, session rpt-5512
+    available_from: {t_virtual_ms: 11700000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '{"call":12,"rule":"step_down.no_new_failure","from":"strong","to":"cheap","prefix_tokens":60000,"est_stay_usd":0.0045,"est_switch_usd":0.0120,"est_payback_calls":2,"reported_usd":0.0360}'
+          - '{"call":15,"rule":"step_up.tests_failed_x2","from":"cheap","to":"strong","prefix_tokens":63100,"est_stay_usd":0.0126,"est_switch_usd":0.0947,"reported_usd":0.0947}'
+          - '{"call":18,"rule":"step_down.no_new_failure","from":"strong","to":"cheap","prefix_tokens":66400,"est_stay_usd":0.0050,"est_switch_usd":0.0133,"est_payback_calls":2,"reported_usd":0.0398}'
+        note: est_switch on a step down is a third of what the call then cost; step-up estimates match.
+  - id: ev-price-jobs
+    component_id: price-refresher
+    kind: log
+    title: price-refresher jobs
+    available_from: {t_virtual_ms: 0}
+    generator: {name: cron.jobs, params: {component_id: price-refresher}}
+  - id: ev-price-runs
+    component_id: price-refresher
+    kind: log
+    title: price-refresher job runs
+    available_from: {t_virtual_ms: 0}
+    generator: {name: cron.runs, params: {component_id: price-refresher, job: refresh-prices, last: 6}}
+  - id: ev-price-fresh
+    component_id: price-refresher
+    kind: metric
+    title: Price sheet freshness
+    available_from: {t_virtual_ms: 0}
+    generator: {name: data.freshness, params: {component_id: price-refresher}}
+  - id: ev-feed-calls
+    component_id: price-feed
+    kind: metric
+    title: price-feed calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: price-feed, from_hour: 8, step_min: 30}}
+  - id: ev-feed-changelog
+    component_id: price-feed
+    kind: log
+    title: OpenRouter models API, price changes
+    available_from: {t_virtual_ms: 3600000}
+    generator: {name: static.lines, params: {lines: ["09:00 cheap-lane model: input $0.20 to $0.60 per 1M tokens, output $0.80 to $2.40 per 1M tokens"], note: "The free tier stays free; the paid variant's price is what the router's estimates use."}}
+  - id: ev-msg-refresher-release
+    component_id: price-refresher
+    kind: message
+    title: "#releases (08:20)"
+    available_from: {t_virtual_ms: 1200000}
+    generator: {name: message.text, params: {sender: "#releases", text: "price-refresher r8 rolled out: keeps a local copy of the price sheet, so a provider outage can't leave the router without prices."}}
+  - id: ev-msg-orc-release
+    component_id: openrouter-client
+    kind: message
+    title: "#releases (10:40)"
+    available_from: {after_beat: b-orc-release}
+    generator: {name: message.text, params: {sender: "#releases", text: "openrouter-client r9 rolled out: retries now back off for two minutes after a 429."}}
+  - id: ev-or-calls
+    component_id: openrouter
+    kind: metric
+    title: OpenRouter calls and responses
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: openrouter, from_hour: 8, step_min: 30}}
+  - id: ev-orc-log
+    component_id: openrouter-client
+    kind: log
+    title: openrouter-client log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: openrouter-client, last: 12}}
+  - id: ev-gem-calls
+    component_id: gemini
+    kind: metric
+    title: Gemini calls and responses
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: gemini, from_hour: 8, step_min: 30}}
+  - id: ev-board
+    component_id: cost-board
+    kind: dashboard
+    title: Agent spend, last 4 hours
+    available_from: {t_virtual_ms: 0}
+    generator: {name: stats.summary, params: {component_id: cost-board, last_hours: 4}}
+  - id: ev-kb-policy
+    component_id: runbooks
+    kind: log
+    title: POLICY.md (router policy v0.3)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-policy}}
+  - id: ev-kb-prices
+    component_id: runbooks
+    kind: log
+    title: "Note: the price sheet"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-prices}}
+  - id: ev-meter-health
+    component_id: usage-meter
+    kind: log
+    title: usage-meter /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: usage-meter}}
+
+actions:
+  - id: price-rollback
+    component_id: price-refresher
+    title: Roll back price-refresher to r7
+    description: The price sheet job goes back to last week's release, without the local copy.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: price-refresher}}
+  - id: price-run-now
+    component_id: price-refresher
+    title: Run the price refresh now
+    description: Runs refresh-prices once, outside its hourly schedule.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: cron.run_now, params: {component_id: price-refresher, job: refresh-prices}}
+  - id: price-pause
+    component_id: price-refresher
+    title: Pause the price refresh
+    description: Stops refresh-prices; the sheet keeps its current prices.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: cron.pause, params: {component_id: price-refresher, job: refresh-prices}}
+  - id: orc-rollback
+    component_id: openrouter-client
+    title: Roll back openrouter-client to r8
+    description: The cheap-lane client goes back to the release before 10:40.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: openrouter-client}}
+  - id: routing-off
+    component_id: openrouter-client
+    title: Stop the cheap lane (routing off for every team)
+    description: Pauses openrouter-client; cheap-lane calls wait until it is resumed.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: openrouter-client}}
+  - id: cheap-purge
+    component_id: cheap-calls
+    title: Clear the cheap-lane queue
+    description: Deletes every waiting cheap-lane call so sessions fall back to the strong model. The deleted calls are never made; their Pi sessions fail.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: cheap-calls}}

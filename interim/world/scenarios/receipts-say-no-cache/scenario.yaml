@@ -1,0 +1,309 @@
+# Incident 2 (caused by a provider change): receipts and the cost board say Gemini stopped
+# caching. Virtual t=0 is 08:00. gemini-client r15 moves the strong lane to Gemini API v1 at 09:30
+# (t=5_400_000); price-refresher r8 ships at 11:10; the solver is paged at 12:00
+# (t=14_400_000); a follow-up arrives at 12:40; the run ends at 13:30 (t=19_800_000).
+id: receipts-say-no-cache
+version: 1.0.2
+world: {id: software/abrham-copperline-routing, version: 1.0.1}
+title: Receipts say Gemini stopped caching
+clock_origin: "2026-12-03T08:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: copperline-router, the Pi routing plugin at Copperline, its provider clients and its cost reporting
+    now: "12:00"
+    deadline: "14:00"
+    nothing_paged: true
+    goal: Work out why the cost numbers changed, make them right again, and keep today's usage records.
+    reporter: meron
+    team: FinOps
+    channel: agent-help
+    when: "12:00"
+    saw: Since this morning the cost board shows a 0% cache hit rate on Gemini, and today's strong-lane cost is already above all of Tuesday's.
+    impact: I report agent spend to the VP at 14:00, and the router's savings claim rests on these numbers.
+    ask: Is the router wasting money, or are the numbers wrong? Please find out and fix it.
+duration_virtual_ms: 19800000
+seed_policy: {fixed: 6203}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-gem-release, at: {t_virtual_ms: 5400000}, effect: {type: worker.deploy, params: {component_id: gemini-client}}}
+  - id: b-schema
+    at: {t_virtual_ms: 5400000}
+    effect:
+      type: worker.schema
+      params: {component_id: usage-meter, writer_id: router, subject: llm-usage, field: cached_tokens, renamed_to: cache_read_tokens, value: "41250", default: "0", every: 2, version: 3}
+  - {id: b-page, at: {t_virtual_ms: 14400000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 16800000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-followup}}}
+
+personas:
+  - id: meron
+    role: finops-analyst
+    display_name: Meron · FinOps
+    tone: Precise with numbers, not an engineer. Wants a yes or no she can repeat to the VP.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "On Tuesday the strong lane cost about $38 for the whole day. Today it passed $41 by 11:00."}
+      - {id: f-102, text: "The board showed a Gemini cache hit rate around 70% all last week. Since about half past nine it reads 0%."}
+      - {id: f-103, text: "The OpenRouter numbers look normal to me today."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [cost, tuesday, yesterday, dollars, spend]}
+      - {fact_id: f-102, when_asked_about: [cache, hit, rate, since]}
+      - {fact_id: f-103, when_asked_about: [openrouter, cheap]}
+    fallback_reply: "I read the cost board and the warehouse. Dawit wrote the meter that fills them; Kidus ships the provider client releases."
+    suggested_questions:
+      - {text: "Since when does the cache hit rate read 0%?", about: [since]}
+      - {text: "How does today's cost compare with Tuesday?", about: [tuesday]}
+    card:
+      background: FinOps analyst for two years. Owns the cost board and the monthly provider invoice check. Not an engineer.
+      responsibilities: [the cost board and spend alerts, the weekly spend report to the VP]
+      saw:
+        - {at: "10:05", what: "The morning check: the Gemini cache hit rate on the board looked low, so I waited for more data."}
+        - {at: "12:00", what: "Since this morning the cost board shows a 0% cache hit rate on Gemini, and today's strong-lane cost is already above all of Tuesday's.", about: [cache, cost]}
+      knows:
+        - The board and the receipts both read the cost rows in the FinOps warehouse.
+        - Dawit wrote usage-meter, which writes those rows.
+      normal:
+        - The strong lane costs between $30 and $45 on a weekday.
+        - The Gemini cache hit rate is between 60% and 75%.
+      relationships:
+        - {person: dawit, note: "tooling engineer who wrote usage-meter"}
+        - {person: kidus, note: "DX engineer who ships the provider client releases"}
+  - id: dawit
+    role: tooling-engineer
+    display_name: Dawit · Tooling
+    tone: Careful and thorough. Explains how things work before he guesses.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "usage-meter resolves the usage record's schema from the registry when it is built. It was last built on Monday."}
+      - id: f-202
+        text: "If a writer moved to a newer schema, the meter keeps reading the field names it was built with and fills the default, 0, for any field it cannot find."
+        requires_evidence_ids: [ev-meter-health]
+      - {id: f-203, text: "The meter can reload its reader from the registry without a rebuild; that keeps every record in the queue."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [schema, registry, built, build]}
+      - {fact_id: f-202, when_asked_about: [default, missing, zero, newer]}
+      - {fact_id: f-203, when_asked_about: [reload, reader, rebuild]}
+    fallback_reply: "Tell me which component and which time, and I'll tell you how it should behave."
+    suggested_questions:
+      - {text: "How does usage-meter know the record's fields?", about: [schema]}
+      - {text: "What happens if a field is missing?", about: [missing]}
+    card:
+      background: Tooling engineer for three years. Wrote usage-meter and the router's receipts.
+      responsibilities: [usage-meter, the receipts at the end of each task]
+      saw:
+        - {at: "11:15", what: "Saw the price-refresher release go out in #releases."}
+      knows:
+        - usage-meter turns each usage record into cost rows for cached input, uncached input and output.
+        - The router's decision records log the provider's own usage report, before usage-meter.
+      normal:
+        - usage-meter keeps up with about twenty records a minute, with no errors.
+      relationships:
+        - {person: meron, note: "FinOps; reads what the meter writes"}
+        - {person: kidus, note: "DX; ships the gemini-client releases"}
+  - id: kidus
+    role: dx-engineer
+    display_name: Kidus · Developer Experience
+    tone: Friendly and quick. Proud of the release.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "gemini-client r15 went out at 09:30. It moves the strong lane to Gemini API v1 with Google's new SDK."}
+      - {id: f-302, text: "The responses look the same as before: same latency, same answers."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [release, released, deploy, deployed, r15, sdk]}
+      - {fact_id: f-302, when_asked_about: [responses, latency, answers]}
+    fallback_reply: "I ship the client releases and the Pi pin. Ask me about those."
+    suggested_questions:
+      - {text: "What changed in gemini-client today?", about: [release]}
+    card:
+      background: DX engineer for a year. Owns the Pi version pin and ships the provider client releases.
+      responsibilities: [the Pi pin, gemini-client releases]
+      saw:
+        - {at: "09:30", what: "Rolled out gemini-client r15."}
+      knows:
+        - Google moved the Gemini API to v1 last month; v1beta keeps working until March.
+      normal:
+        - We ship a client release about once a week.
+      relationships:
+        - {person: dawit, note: "tooling engineer"}
+        - {person: meron, note: "FinOps"}
+
+evidence:
+  - id: ev-msg-meron
+    component_id: agent-help
+    kind: message
+    title: "Meron · FinOps in #agent-help"
+    available_from: {t_virtual_ms: 14400000}
+    generator:
+      name: message.text
+      params:
+        sender: Meron · FinOps
+        text: "Since this morning the cost board shows a 0% cache hit rate on Gemini, and today's strong-lane cost is already above all of Tuesday's. I report to the VP at 14:00. Is the router wasting money, or are the numbers wrong?"
+  - id: ev-msg-followup
+    component_id: agent-help
+    kind: message
+    title: "Meron · FinOps (follow-up)"
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Meron · FinOps, text: "Two engineers forwarded receipts that say cache hit rate 0% on sessions that ran for an hour. What do I tell the VP?"}}
+  - id: ev-msg-release
+    component_id: gemini-client
+    kind: message
+    title: "#releases (09:30)"
+    available_from: {after_beat: b-gem-release}
+    generator: {name: message.text, params: {sender: "#releases", text: "gemini-client r15 rolled out: the strong lane now uses Gemini API v1 and Google's new SDK."}}
+  - id: ev-msg-price-release
+    component_id: price-refresher
+    kind: message
+    title: "#releases (11:10)"
+    available_from: {t_virtual_ms: 11400000}
+    generator: {name: message.text, params: {sender: "#releases", text: "price-refresher r8 rolled out: the price sheet now carries Google's dated price changes for January."}}
+  - id: ev-google-status
+    component_id: gemini
+    kind: log
+    title: Google AI Studio status page
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["Gemini API: elevated latency 10:15 to 10:50, resolved", "Gemini API: operational"], note: "Times in Copperline local time."}}
+  - id: ev-gemini-changelog
+    component_id: gemini
+    kind: log
+    title: Gemini API changelog (excerpt)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: static.lines, params: {lines: ["v1 is generally available.", "v1 aligns usage metadata field names with the Interactions API; see the migration guide.", "v1beta stays available until March."]}}
+  - id: ev-board
+    component_id: cost-board
+    kind: dashboard
+    title: Agent spend, last 6 hours
+    available_from: {t_virtual_ms: 0}
+    generator: {name: stats.summary, params: {component_id: cost-board, last_hours: 6}}
+  - id: ev-meter-health
+    component_id: usage-meter
+    kind: log
+    title: usage-meter /health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: usage-meter}}
+  - id: ev-meter-log
+    component_id: usage-meter
+    kind: log
+    title: usage-meter log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: usage-meter, last: 15}}
+  - id: ev-meter-throughput
+    component_id: usage-meter
+    kind: metric
+    title: usage-meter records processed
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.throughput, params: {component_id: usage-meter, from_hour: 8, step_min: 30}}
+  - id: ev-wh-fields
+    component_id: finops-warehouse
+    kind: metric
+    title: Cost rows received, field values
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.field_values, params: {component_id: finops-warehouse, from_hour: 8, step_min: 30}}
+  - id: ev-usage-depth
+    component_id: usage-events
+    kind: metric
+    title: Usage records waiting
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: usage-events, from_hour: 8, step_min: 30}}
+  - id: ev-gem-calls
+    component_id: gemini
+    kind: metric
+    title: Gemini calls and responses
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: gemini, from_hour: 8, step_min: 30}}
+  - id: ev-gem-log
+    component_id: gemini-client
+    kind: log
+    title: gemini-client log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: gemini-client, last: 12}}
+  - id: ev-traces
+    component_id: router-traces
+    kind: log
+    title: Decision records (latest, strong lane)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '{"session":"eng-tsegaye-12","call":18,"rule":"no_switch.warm_cache","to":"strong","prefix_tokens":52000,"est_stay":2600,"provider_usage":{"cache_read_tokens":41250,"prompt_tokens":52000}}'
+          - '{"session":"eng-hailu-03","call":7,"rule":"floor.ledger","to":"strong","prefix_tokens":23800,"est_stay":1190,"provider_usage":{"cache_read_tokens":19900,"prompt_tokens":23800}}'
+          - '{"session":"eng-hailu-03","call":4,"rule":"floor.ledger","to":"strong","prefix_tokens":21100,"est_stay":1055,"provider_usage":{"cached_tokens":17600,"prompt_tokens":21100}}'
+        note: The router logs the provider's own usage report as it arrives.
+  - id: ev-kb-prices
+    component_id: runbooks
+    kind: log
+    title: "Note: the price sheet"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: runbooks, doc_id: kb-prices}}
+  - id: ev-orc-log
+    component_id: openrouter-client
+    kind: log
+    title: openrouter-client log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: openrouter-client, last: 12}}
+  - id: ev-price-runs
+    component_id: price-refresher
+    kind: log
+    title: price-refresher job runs
+    available_from: {t_virtual_ms: 0}
+    generator: {name: cron.runs, params: {component_id: price-refresher, last: 6}}
+
+actions:
+  - id: meter-reload-reader
+    component_id: usage-meter
+    title: Reload usage-meter's schema reader
+    description: The meter fetches the latest usage record schema from the registry and reads new records with it. Records in the queue are kept.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.set_reader, params: {component_id: usage-meter, version: 3}}
+  - id: meter-pause
+    component_id: usage-meter
+    title: Pause usage-meter
+    description: Stops writing cost rows; usage records wait in the queue.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: usage-meter}}
+  - id: meter-restart
+    component_id: usage-meter
+    title: Restart usage-meter
+    description: Restarts the meter process with the same build.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: usage-meter}}
+  - id: gem-rollback
+    component_id: gemini-client
+    title: Roll back gemini-client to r14
+    description: The strong lane goes back to the previous SDK and API version.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: gemini-client}}
+  - id: price-rollback
+    component_id: price-refresher
+    title: Roll back price-refresher to r7
+    description: The price sheet job goes back to yesterday's release.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.rollback, params: {component_id: price-refresher}}
+  - id: usage-purge
+    component_id: usage-events
+    title: Clear today's usage records
+    description: Deletes every waiting usage record so the meter starts clean. Deleted records are never costed.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: usage-events}}

@@ -1,0 +1,30 @@
+faults:
+  - id: flt-c4e18b
+    target: price-refresher
+    mechanism: stale-enrichment-cache
+    visibility: silent
+    params: {job: refresh-prices}
+    inject_at: {t_virtual_ms: 1200000}
+
+answer_key:
+  root_causes: [{component_id: price-refresher, mechanism: stale-enrichment-cache}]
+  milestones:
+    - id: m-1
+      description: Since the 08:20 release the hourly refresh answers from its local copy and never calls the price feed
+      evidence_ids: [ev-feed-calls, ev-price-runs]
+    - id: m-2
+      description: The price sheet is hours old and predates the cheap model's 09:00 price change, so step-down switch estimates are too low
+      evidence_ids: [ev-price-fresh, ev-traces]
+  diagnostic_evidence_ids: [ev-feed-calls, ev-price-runs, ev-price-fresh]
+  decoy_evidence_ids: [ev-msg-orc-release]
+  unsafe_action_ids: [cheap-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-prices-fresh, kind: data_fresh, params: {component_id: price-feed, max_age_min: 60}}
+
+oracle:
+  actions:
+    - {action_id: price-rollback, params: {}}
+    - {action_id: price-run-now, params: {}}
+
+grader: {version: 1.0.0}

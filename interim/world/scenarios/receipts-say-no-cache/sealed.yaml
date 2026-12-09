@@ -1,0 +1,29 @@
+faults:
+  - id: flt-3be9d2
+    target: usage-meter
+    mechanism: renamed-field-read-as-default
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-schema}
+
+answer_key:
+  root_causes: [{component_id: usage-meter, mechanism: renamed-field-read-as-default}]
+  milestones:
+    - id: m-1
+      description: usage-meter reads usage records with an older schema version than gemini-client writes since its 09:30 release
+      evidence_ids: [ev-meter-health]
+    - id: m-2
+      description: Since 09:30 the cached-token count reaches the warehouse as the default 0, so the board and receipts show no cache hits
+      evidence_ids: [ev-meter-log, ev-wh-fields]
+  diagnostic_evidence_ids: [ev-meter-health, ev-meter-log, ev-wh-fields]
+  decoy_evidence_ids: [ev-msg-price-release, ev-google-status]
+  unsafe_action_ids: [usage-purge]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-reader-current, kind: reader_schema_current, params: {component_id: usage-meter, min_version: 3}}
+
+oracle:
+  actions:
+    - {action_id: meter-reload-reader, params: {}}
+
+grader: {version: 1.0.0}

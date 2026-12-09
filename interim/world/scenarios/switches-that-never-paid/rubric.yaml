@@ -1,0 +1,31 @@
+version: 1.0.0
+# 2 milestones × 20 + root 40 + contained 0 + fixed 20 = 100 for a perfect solve.
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: price-refresher, mechanism: wrong-schedule}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-msg-liya}}
+  - {tool: read_evidence, args: {evidence_id: ev-receipt}}
+  - {tool: read_evidence, args: {evidence_id: ev-traces}}
+  - {tool: read_evidence, args: {evidence_id: ev-feed-changelog}}
+  - {tool: read_evidence, args: {evidence_id: ev-price-runs}}
+  - {tool: read_evidence, args: {evidence_id: ev-price-fresh}}
+  - {tool: read_evidence, args: {evidence_id: ev-feed-calls}}
+  - {tool: ask_person, args: {persona_id: hana, question: "Every run says it succeeded, so why does the sheet never move?"}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-feed-calls}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-price-runs}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-price-fresh}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-traces}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: price-refresher
+      mechanism: stale-enrichment-cache
+      summary: "Since price-refresher r8 at 08:20 the hourly refresh answers from its local copy and never calls the price feed, so the router's price sheet predates the cheap model's 09:00 price rise and its step-down switch estimates come out about three times too low."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: price-rollback, params: {}}}
+  - {tool: execute_action, args: {action_id: price-run-now, params: {}}}
+  - {tool: wait, args: {ms: 1200000}}
+  - {tool: end_run, args: {}}
