@@ -38,5 +38,23 @@ these runs.
 sigma67) were the model not solving the task; the third (copier) was my scheduling error. Every claim and its confidence is in
 CLAIMS.md, and every known gap in KNOWN_GAPS.md.
 
+**For engineers: how to see what the router did, and how to switch it off.**
+
+- **See each decision:** type `/route` in Pi. It explains the last five decisions in plain words:
+  which model and effort each call got, which policy rule decided it, what the engine advised and
+  how sure it was, and the estimated cost of staying against switching. Example: "Call 0: stayed
+  on cheap (nvidia/nemotron-3.5-lightning:free) at medium effort, rule engine_advice ... Staying
+  would cost about $0.0004, switching about $0.0105 (cache cold, prefix 3017 tokens)."
+- **See every call:** each call is one line in `router-decisions.jsonl` (in Harbor runs:
+  `runs/<job>/<task>/agent/`), with the same fields plus the usage the provider reported.
+- **See the cost of a task:** `/route receipt` at any time, and `router-receipt.txt` at the end of
+  each task: model mix, cache hit rate, cost at list and paid prices, and what the same calls would
+  cost on the single strong model, labelled "ESTIMATE, not measured".
+- **Switch routing off:** type `/route off` in Pi; every later call goes to the strong model
+  (configuration A's model) until `/route on`. To start with routing off, set `ROUTER_OFF=1`
+  (in a Harbor run: add `--ae ROUTER_OFF=1`). The decision records show `off_switch` while it is off.
+- **Change the rules without code:** edit the numbers in the JSON block of POLICY.md; every trace
+  records the policy version and hash it ran with.
+
 **Decision needed:** approve the rate-limit guard for our Pi runs now, and either approve a
 paid cheap-model quota for a routing re-test, or close the routing question for this quarter.
