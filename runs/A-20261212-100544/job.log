@@ -1,0 +1,87 @@
+Inference credentials: 1 mappings across 5 trials
+pi / native default (5 trials): native authentication; base URL=unknown (configured/default); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__a0bce4e5daa5e2f1d248171de03d56a0: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 && pi --version
+Command outputs captured
+Running command: pi_instruction_d2030ede58294bf297a32c90c194b3f5="$PI_INSTRUCTION_D2030EDE58294BF297A32C90C194B3F5"; unset PI_INSTRUCTION_D2030EDE58294BF297A32C90C194B3F5; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_d2030ede58294bf297a32c90c194b3f5" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.5-flash-lite 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs\A-20261212-100544\copier-org__copier-2646__cAvsX2R\agent\trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__d57f697c3429cbf93904b920530cb4df: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 && pi --version
+Command outputs captured
+Running command: pi_instruction_05b7cfeea3c143e5be76c0c5c087375f="$PI_INSTRUCTION_05B7CFEEA3C143E5BE76C0C5C087375F"; unset PI_INSTRUCTION_05B7CFEEA3C143E5BE76C0C5C087375F; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_05b7cfeea3c143e5be76c0c5c087375f" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.5-flash-lite 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs\A-20261212-100544\olofk__fusesoc-776_interface__97j4ETu\agent\trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__1512c8c062012f25805d22a90ae87d49: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 && pi --version
+Command outputs captured
+Running command: pi_instruction_11ebf146ec1d40d2a38efda34a374fd8="$PI_INSTRUCTION_11EBF146EC1D40D2A38EFDA34A374FD8"; unset PI_INSTRUCTION_11EBF146EC1D40D2A38EFDA34A374FD8; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_11ebf146ec1d40d2a38efda34a374fd8" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.5-flash-lite 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs\A-20261212-100544\pyinfra-dev__pyinfra-1679_interf__ETda2dc\agent\trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__2afc6f7942392f324530d47458610a33: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 && pi --version
+Command outputs captured
+Running command: pi_instruction_010b5e38df7a4104a2be1067e533dd59="$PI_INSTRUCTION_010B5E38DF7A4104A2BE1067E533DD59"; unset PI_INSTRUCTION_010B5E38DF7A4104A2BE1067E533DD59; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_010b5e38df7a4104a2be1067e533dd59" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.5-flash-lite 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs\A-20261212-100544\sigma67__ytmusicapi-909_interfac__aeQWEFG\agent\trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__55fa1bb14bebe3a91cdcd46eae4152bd: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 && pi --version
+Command outputs captured
+Running command: pi_instruction_0a38d1ee02d74c37b5809c4afa14edad="$PI_INSTRUCTION_0A38D1EE02D74C37B5809C4AFA14EDAD"; unset PI_INSTRUCTION_0A38D1EE02D74C37B5809C4AFA14EDAD; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_0a38d1ee02d74c37b5809c4afa14edad" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.5-flash-lite 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs\A-20261212-100544\nesquena__hermes-webui-330_inter__Rm6SNvP\agent\trajectory.json
+Collecting main service artifacts

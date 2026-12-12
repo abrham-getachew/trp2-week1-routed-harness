@@ -1,0 +1,22 @@
+Skipping image OS validation for hb__d57f697c3429cbf93904b920530cb4df: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 && pi --version
+Command outputs captured
+Running command: pi_instruction_6766da234ca74dea9ccd990dbcf9cfac="$PI_INSTRUCTION_6766DA234CA74DEA9CCD990DBCF9CFAC"; unset PI_INSTRUCTION_6766DA234CA74DEA9CCD990DBCF9CFAC; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_6766da234ca74dea9ccd990dbcf9cfac" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model router/auto 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Failed to read Pi session logs: 'charmap' codec can't decode byte 0x9d in position 7060: character maps to <undefined>
+Trial olofk__fusesoc-776_interface__zw9YWjX failed: 'charmap' codec can't decode byte 0x9d in position 4763: character maps to <undefined>
+Failed to read Pi session logs: 'charmap' codec can't decode byte 0x9d in position 7060: character maps to <undefined>
+Skipping unscrubbable trial output runs\Best-20261212-092910\olofk__fusesoc-776_interface__zw9YWjX\agent\pi.txt: 'charmap' codec can't decode byte 0x9d in position 12955: character maps to <undefined>
+Skipping unscrubbable trial output runs\Best-20261212-092910\olofk__fusesoc-776_interface__zw9YWjX\agent\pi\sessions\2026-12-12T06-39-12-696Z_01a268fa-2136-7311-983c-d19f7b6ff5f9.jsonl: 'charmap' codec can't decode byte 0x9d in position 7060: character maps to <undefined>
+Skipping unscrubbable trial output runs\Best-20261212-092910\olofk__fusesoc-776_interface__zw9YWjX\agent\pi.txt: 'charmap' codec can't decode byte 0x9d in position 12955: character maps to <undefined>
+Skipping unscrubbable trial output runs\Best-20261212-092910\olofk__fusesoc-776_interface__zw9YWjX\agent\pi\sessions\2026-12-12T06-39-12-696Z_01a268fa-2136-7311-983c-d19f7b6ff5f9.jsonl: 'charmap' codec can't decode byte 0x9d in position 7060: character maps to <undefined>

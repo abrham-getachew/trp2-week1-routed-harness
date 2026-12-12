@@ -1,0 +1,16 @@
+config,task,trial,job,passed,reward,exception,wall_s,calls,switches,switch_decisions,paid_uncached_input,paid_cached_input,paid_output,list_uncached_input,list_cached_input,list_output,tok_input,tok_cached,tok_output,errors_429_503
+A,copier-org__copier-2646,copier-org__copier-2646__cAvsX2R,A-20261212-100544,False,0.0,,34.806001,18,0,0,0.0,0.0,0.0,0.016847099999999993,0.00483495,0.0083475,56157,161165,3339,1
+A,nesquena__hermes-webui-330_interface,nesquena__hermes-webui-330_inter__Rm6SNvP,A-20261212-100544,False,0.0,,133.093597,22,0,0,0.0,0.0,0.0,0.027095099999999997,0.012935729999999998,0.013742500000000001,90317,431191,5497,1
+A,olofk__fusesoc-776_interface,olofk__fusesoc-776_interface__97j4ETu,A-20261212-100544,False,0.0,,364.66225,28,0,0,0.0,0.0,0.0,0.025118999999999995,0.010018049999999999,0.0166925,83730,333935,6677,1
+A,pyinfra-dev__pyinfra-1679_interface,pyinfra-dev__pyinfra-1679_interf__ETda2dc,A-20261212-100544,False,0.0,,158.721735,32,0,0,0.0,0.0,0.0,0.0376584,0.01872066,0.0693575,125528,624022,27743,1
+A,sigma67__ytmusicapi-909_interface,sigma67__ytmusicapi-909_interfac__aeQWEFG,A-20261212-100544,False,0.0,,101.882612,29,0,0,0.0,0.0,0.0,0.0315855,0.0121419,0.0149775,105285,404730,5991,1
+B,copier-org__copier-2646,copier-org__copier-2646__e86y8Lj,B-20261212-100603,False,0.0,,21.296038,4,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,4
+B,nesquena__hermes-webui-330_interface,nesquena__hermes-webui-330_inter__FP2AdR5,B-20261212-100603,False,0.0,,20.676931,4,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,4
+B,olofk__fusesoc-776_interface,olofk__fusesoc-776_interface__xvWxDuL,B-20261212-100603,False,0.0,,22.409709,4,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,4
+B,pyinfra-dev__pyinfra-1679_interface,pyinfra-dev__pyinfra-1679_interf__KXA4af9,B-20261212-100603,False,0.0,,34.684932,4,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0
+B,sigma67__ytmusicapi-909_interface,sigma67__ytmusicapi-909_interfac__hi3TLsp,B-20261212-100603,False,0.0,,21.357553,4,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,4
+Best,copier-org__copier-2646,copier-org__copier-2646__3oQ6Yqv,Best-20261212-103649,False,0.0,,17.246292,5,0,1,0.0,0.0,0.0,0.002481,0.0,0.00046750000000000003,8270,0,187,1
+Best,nesquena__hermes-webui-330_interface,nesquena__hermes-webui-330_inter__5p7d6v8,Best-20261212-103649,False,0.0,,1398.910727,59,0,1,0.0,0.0,0.0,0.12464399999999999,0.12068199,0.059899999999999995,415480,4022733,23960,0
+Best,olofk__fusesoc-776_interface,olofk__fusesoc-776_interface__DGVyFdo,Best-20261212-103649,True,1.0,,937.350865,53,0,1,0.0,0.0,0.0,0.09049649999999997,0.061363199999999986,0.0544425,301655,2045440,21777,4
+Best,pyinfra-dev__pyinfra-1679_interface,pyinfra-dev__pyinfra-1679_interf__AuCD5EB,Best-20261212-103649,True,1.0,,428.446078,29,0,1,0.0,0.0,0.0,0.058231799999999986,0.02565561,0.07424499999999999,194106,855187,29698,0
+Best,sigma67__ytmusicapi-909_interface,sigma67__ytmusicapi-909_interfac__7rrpQeM,Best-20261212-103649,False,0.0,,1948.910342,77,0,1,0.0,0.0,0.0,0.16588889999999998,0.13370591999999998,0.07913999999999999,552963,4456864,31656,2

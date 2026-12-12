@@ -1,0 +1,32 @@
+{
+    "schema_version": 1,
+    "id": "c27e562a-6349-49f5-b7f3-320910fd2ab9",
+    "started_at": "2026-12-11T14:50:16.768244",
+    "updated_at": "2026-12-11T12:21:47.413345Z",
+    "finished_at": null,
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 0,
+        "n_errored_trials": 0,
+        "n_running_trials": 1,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 1,
+        "evals": {
+            "pi__router/auto__harbor/hello-world": {
+                "n_trials": 0,
+                "n_errors": 0,
+                "metrics": [],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "AgentSetupTimeoutError": []
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

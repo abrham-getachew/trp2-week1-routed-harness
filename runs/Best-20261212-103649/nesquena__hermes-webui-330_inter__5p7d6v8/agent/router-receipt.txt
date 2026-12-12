@@ -1,0 +1,7 @@
+Routing receipt
+---------------
+google/gemini-3.5-flash-lite: 59 calls, 415480 uncached in, 4022733 cached in, 23960 out, list $0.3052, paid $0.0000
+Switches: 1. Cache hit rate: 90.6%.
+Cost at list prices: $0.3052. Paid: $0.0000.
+ESTIMATE, not measured: the same tokens pinned to configuration A's model (google/gemini-3.5-flash-lite) would cost about $0.3052 at list prices (same cache split assumed).
+Routing was ON. Policy 2.2.

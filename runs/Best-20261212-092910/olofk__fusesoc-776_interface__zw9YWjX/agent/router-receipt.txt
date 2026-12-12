@@ -1,0 +1,8 @@
+Routing receipt
+---------------
+openrouter/nvidia/nemotron-3.5-lightning:free: 16 calls, 38032 uncached in, 200640 cached in, 3123 out, list $0.0117, paid $0.0000
+google/gemini-4-hydrogen: 1 calls, 0 uncached in, 0 cached in, 0 out, list $0.0000, paid $0.0000
+Switches: 1. Cache hit rate: 84.1%.
+Cost at list prices: $0.0117. Paid: $0.0000.
+ESTIMATE, not measured: the same tokens pinned to configuration A's model (google/gemini-4-hydrogen) would cost about $0.0955 at list prices (same cache split assumed).
+Routing was ON. Policy 1.2.

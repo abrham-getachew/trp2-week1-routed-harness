@@ -1,0 +1,265 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26933-b69d-718e-9761-08bfdc426723",
+  "agent": {
+    "name": "pi",
+    "version": "1.5.2",
+    "model_name": "router/auto"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T07:42:10.666Z",
+      "source": "user",
+      "message": "/tmp/copier._vcs.clone... directories er not being deleted after failed update\n### Describe the problem\n\n/tmp/copier._vcs.clone... directories er not being deleted after failed update.\nWe run batch updates of almost 200 subprojects in CI piplines. If it fails a number of times the disk runs full.\nTo do the cleanup outside of copier requires locks because of parallel processes and unknown directory names.\n\n\n### Template\n\nAny template\n\n### To Reproduce\n\nrun `copier update` in a subproject, kill it before it finishes.\n\n\n\n### Logs\n\n```console\n\n```\n\n### Expected behavior\n\ntmp directories are always deleted (optionally left for investigation if an option is provided).\n\n### Screenshots/screencasts/logs\n\n_No response_\n\n### Operating system\n\nLinux\n\n### Operating system distribution and version\n\nFedora, CentOS, RHEL\n\n### Copier version\n\n9.14.3\n\n### Python version\n\n3.12.x,  3.13.11\n\n### Installation method\n\npip+pypi\n\n### Additional context\n\nuv installed also fails",
+      "extra": {
+        "pi_event_id": "9ae6401e",
+        "pi_parent_id": "4c7588ee"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T07:42:13.516Z",
+      "source": "agent",
+      "model_name": "router/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_10208291381199892841",
+          "function_name": "bash",
+          "arguments": {
+            "command": "git status",
+            "timeout": 60
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_10208291381199892841",
+            "content": "Not currently on any branch.\nnothing to commit, working tree clean",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1753,
+        "completion_tokens": 44,
+        "cached_tokens": 0,
+        "cost_usd": 0.0006358999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 24,
+          "pi_total_tokens": 1797
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "43ac31b1",
+        "pi_parent_id": "bee543b3",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "1Poca5PENvaE28oPuJ7N8QE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T07:42:15.415Z",
+      "source": "agent",
+      "model_name": "router/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4300382680468990564",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "find src -type f"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4300382680468990564",
+            "content": "find: \u2018src\u2019: No such file or directory\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1823,
+        "completion_tokens": 36,
+        "cached_tokens": 0,
+        "cost_usd": 0.0006369,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 13,
+          "pi_total_tokens": 1859
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "008002f9",
+        "pi_parent_id": "6d337cc6",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "1voca4jdNryFkdUPvsKb4QY",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T07:42:16.538Z",
+      "source": "agent",
+      "model_name": "router/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17510675844815566415",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "ls -la"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17510675844815566415",
+            "content": "total 484\ndrwxrwxrwx  1 root root   4096 May 17  2026 .\ndrwxr-xr-x  1 root root   4096 Dec 12 07:38 ..\ndrwxrwxrwx  2 root root   4096 May 17  2026 .devcontainer\n-rw-r--r--  1 root root    275 May 17  2026 .editorconfig\n-rw-r--r--  1 root root    268 May 17  2026 .envrc\ndrwxrwxrwx  1 root root   4096 Dec 12 07:42 .git\ndrwxrwxrwx  4 root root   4096 May 17  2026 .github\n-rw-r--r--  1 root root    660 May 17  2026 .gitignore\n-rw-r--r--  1 root root    406 May 17  2026 .gitpod.yml\n-rw-r--r--  1 root root   2248 May 17  2026 .pre-commit-config.yaml\n-rw-r--r--  1 root root     40 May 17  2026 .prettierignore\n-rw-r--r--  1 root root     33 May 17  2026 .prettierrc.yml\n-rw-r--r--  1 root root      5 May 17  2026 .python-version\n-rw-r--r--  1 root root    374 May 17  2026 .readthedocs.yml\ndrwxrwxrwx  2 root root   4096 May 17  2026 .vscode\n-rw-r--r--  1 root root  25562 May 17  2026 CHANGELOG.md\n-rw-r--r--  1 root root   8030 May 17  2026 CONTRIBUTING.md\n-rw-r--r--  1 root root   1076 May 17  2026 LICENSE\n-rw-r--r--  1 root root   9681 May 17  2026 README.md\ndrwxrwxrwx  2 root root   4096 May 17  2026 copier\n-rw-r--r--  1 root root    596 May 17  2026 devbox.json\n-rw-r--r--  1 root root   9110 May 17  2026 devbox.lock\n-rw-r--r--  1 root root   1621 May 17  2026 devtasks.py\ndrwxrwxrwx  4 root root   4096 May 17  2026 docs\ndrwxrwxrwx  3 root root   4096 May 17  2026 img\n-rw-r--r--  1 root root   3117 May 17  2026 mkdocs.yml\n-rw-r--r--  1 root root    658 May 17  2026 mkdocs_hooks.py\n-rw-r--r--  1 root root   4839 May 17  2026 pyproject.toml\n-rw-r--r--  1 root root   1466 May 17  2026 renovate.json\ndrwxrwxrwx 21 root root   4096 May 17  2026 tests\n-rw-r--r--  1 root root 317515 May 17  2026 uv.lock",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1887,
+        "completion_tokens": 36,
+        "cached_tokens": 0,
+        "cost_usd": 0.0006561,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 15,
+          "pi_total_tokens": 1923
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d9d34c09",
+        "pi_parent_id": "4e49f065",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "2Poca978BNftxs0PgdmjiAE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T07:42:17.891Z",
+      "source": "agent",
+      "model_name": "router/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_10295645713634430327",
+          "function_name": "bash",
+          "arguments": {
+            "command": "git grep -i vcs",
+            "timeout": 60
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_10295645713634430327",
+            "content": ".github/workflows/release.yml:        # HACK: https://github.com/ofek/hatch-vcs/issues/43\nCHANGELOG.md:- **vcs**: fix Git tag lookup for template SSH URLs without `ssh://` scheme\nCHANGELOG.md:- **vcs**: fix Git tag lookup for relative local template paths\nCHANGELOG.md:- **vcs**: support git worktrees in `is_git_repo_root` (#2586)\nCHANGELOG.md:- **vcs**: make Git version parsing robust to vendor-suffixed patch versions\nCHANGELOG.md:- **vcs**: fix cloning local dirty template repo when `core.fsmonitor=true` (#2151)\nCHANGELOG.md:- **updating**: add VCS ref sentinel `:current:` for referring to the current template\nCHANGELOG.md:- **vcs**: prevent local clone from being stuck by gpg prompts (#1360)\nCHANGELOG.md:- fix using a branch name as VCS ref\nCHANGELOG.md:- support getting template commit hash with `{{ _copier_conf.vcs_ref_hash }}`\ncopier/__init__.py:from ._types import Phase, VcsRef\ncopier/__init__.py:    \"VcsRef\",\ncopier/_cli.py:from ._types import AnyByStrDict, VcsRef\ncopier/_cli.py:    vcs_ref = cli.SwitchAttr(\ncopier/_cli.py:        [\"-r\", \"--vcs-ref\"],\ncopier/_cli.py:            \"the latest version, use `--vcs-ref=HEAD`. \"\ncopier/_cli.py:        help=\"Use prereleases to compare template VCS tags.\",\ncopier/_cli.py:                vcs_ref=try_enum(VcsRef, self.vcs_ref),\ncopier/_cli.py:                vcs_ref=try_enum(VcsRef, self.vcs_ref),\ncopier/_cli.py:                vcs_ref=try_enum(VcsRef, self.vcs_ref),\ncopier/_cli.py:        help=\"Use prereleases to compare template VCS tags.\",\ncopier/_main.py:    VcsRef,\ncopier/_main.py:from ._vcs import get_git\ncopier/_main.py:            See [copier.vcs.get_repo][].\ncopier/_main.py:        vcs_ref:\ncopier/_main.py:            Specify the VCS tag/commit to use in the template.\ncopier/_main.py:            Useless if specifying a [vcs_ref][].\ncopier/_main.py:    vcs_ref: str | VcsRef | None = None\ncopier/_main.py:                \"vcs_ref\": lambda: self.resolved_vcs_ref,\ncopier/_main.py:                \"vcs_ref_hash\": lambda: self.template.commit_hash,\ncopier/_main.py:    def resolved_vcs_ref(self) -> str | None:\ncopier/_main.py:        \"\"\"Get the resolved VCS reference to use.\ncopier/_main.py:        This is either `vcs_ref` or the subproject template ref\ncopier/_main.py:        if `vcs_ref` is `VcsRef.CURRENT`.\ncopier/_main.py:        if self.vcs_ref is VcsRef.CURRENT:\ncopier/_main.py:        return self.vcs_ref\ncopier/_main.py:        ref = self.resolved_vcs_ref\ncopier/_main.py:        if self.subproject.vcs != \"git\":\ncopier/_main.py:                vcs_ref=self.subproject.template.commit,  # type: ignore[union-attr]\ncopier/_main.py:                vcs_ref=self.resolved_vcs_ref,\ncopier/_main.py:    vcs_ref: str | VcsRef | None = None,\ncopier/_main.py:        vcs_ref=vcs_ref,\ncopier/_main.py:    vcs_ref: str | VcsRef | None = None,\ncopier/_main.py:        vcs_ref=vcs_ref,\ncopier/_main.py:    vcs_ref: str | VcsRef | None = None,\ncopier/_main.py:        vcs_ref=vcs_ref,\ncopier/_subproject.py:from ._types import AbsolutePath, AnyByStrDict, VCSTypes\ncopier/_subproject.py:from ._vcs import get_git, is_in_git_repo\ncopier/_subproject.py:        Only applicable for VCS-tracked templates.\ncopier/_subproject.py:        if self.vcs == \"git\":\ncopier/_subproject.py:    def vcs(self) -> VCSTypes | None:\ncopier/_subproject.py:        \"\"\"VCS type of the subproject.\"\"\"\ncopier/_template.py:from ._types import AnyByStrDict, VCSTypes\ncopier/_template.py:from ._vcs import clone, get_git, get_latest_tag, get_repo\ncopier/_template.py:            Only used if `url` points to a VCS-tracked template.\ncopier/_template.py:            - `url` points to a VCS-tracked template\ncopier/_template.py:        \"\"\"If the template is VCS-tracked, get its commit description.\"\"\"\ncopier/_template.py:        if self.vcs == \"git\":\ncopier/_template.py:        \"\"\"If the template is VCS-tracked, get its commit full hash.\"\"\"\ncopier/_template.py:        if self.vcs == \"git\":\ncopier/_template.py:        This may clone it if `url` points to a VCS-tracked template.\ncopier/_template.py:        Dirty changes for local VCS-tracked templates will be copied.\ncopier/_template.py:        if self.vcs == \"git\":\ncopier/_template.py:        if self.vcs != \"git\":\ncopier/_template.py:        format, which wouldn't be understood by the underlying VCS system. This\ncopier/_template.py:        if self.vcs != \"git\" or not self.commit:\ncopier/_template.py:    def vcs(self) -> VCSTypes | None:\ncopier/_template.py:        \"\"\"Get VCS system used by the template, if any.\"\"\"\ncopier/_tools.py:    from ._vcs import get_git\ncopier/_types.py:VCSTypes = Literal[\"git\"]\ncopier/_types.py:class VcsRef(Enum):\ncopier/_vcs.py:\"\"\"Utilities related to VCS.\"\"\"\ncopier/_vcs.py:            [get_repo][copier.vcs.get_repo].\ncopier/_vcs.py:            [get_repo][copier.vcs.get_repo].\ncopier/vcs.py:from copier import _vcs\ncopier/vcs.py:    from copier._vcs import *  # noqa: F403\ncopier/vcs.py:    return getattr(_vcs, name)\ndocs/configuring.md:### `vcs_ref`\ndocs/configuring.md:- Format: `str | VcsRef`\ndocs/configuring.md:- CLI flags: `-r`, `--vcs-ref`\ndocs/configuring.md:The special value `VcsRef.CURRENT` is set to indicate that the template version should\ndocs/configuring.md:be identical to the version already present. It is set when using `--vcs-ref=:current:`\ndocs/creating.md:| `use_prereleases`  | `bool`                                                        | When `True`, `vcs_ref`/`vcs_ref_hash` may refer to a prerelease version of the template.<br>See the [`use_prereleases`](configuring.md#use_prereleases) setting for related information.                                                            |\ndocs/creating.md:| `vcs_ref`          | <code>str &vert; None</code>                                  | The VCS tag/commit of the template, `None` if the template is not VCS-tracked.<br>See the [`vcs_ref`](configuring.md#vcs_ref) setting for related information.                                                                                      |\ndocs/creating.md:| `vcs_ref_hash`     | <code>str &vert; None</code>                                  | The VCS commit hash of the template, `None` if the template is not VCS-tracked.                                                                                                                                                                     |\ndocs/generating.md:Use the `--vcs-ref` command-line argument to checkout a particular Git ref before\ndocs/generating.md:[`--vcs-ref`](configuring.md#vcs_ref) argument can be used to specify a branch, tag or\ndocs/generating.md:copier copy --vcs-ref master https://github.com/foo/copier-template.git ./path/to/destination\ndocs/generating.md:copier copy --vcs-ref HEAD path/to/project/template path/to/destination\ndocs/updating.md:before updating. To update to the latest commit, add `--vcs-ref=HEAD`. You can use any\ndocs/updating.md:copier update --vcs-ref=:current:\nmkdocs.yml:        \"reference/vcs.md\": \"reference/api.md\"\npyproject.toml:  \"copier._vcs\",\npyproject.toml:  \"copier.vcs\",\npyproject.toml:  \"copier/vcs.py\",\npyproject.toml:source = \"vcs\"\npyproject.toml:requires = [\"hatchling\", \"hatch-vcs\"]\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v1.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v1.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v1.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v2.0.0\",\ntests/test_check_update.py:            \"--vcs-ref=v1.0.0\",\ntests/test_cli.py:    -g, --prereleases               Use prereleases to compare template VCS\ntests/test_cli.py:    -r, --vcs-ref VALUE:str         Git reference to checkout in `template_src`.\ntests/test_cli.py:                                    `--vcs-ref=HEAD`. Use the special value\ntests/test_cli.py:    -g, --prereleases               Use prereleases to compare template VCS\ntests/test_cli.py:    -r, --vcs-ref VALUE:str         Git reference to checkout in `template_src`.\ntests/test_cli.py:                                    `--vcs-ref=HEAD`. Use the special value\ntests/test_cli.py:    -g, --prereleases               Use prereleases to compare template VCS\ntests/test_config.py:    conf = Worker(dst_path=tmp_path, vcs_ref=\"HEAD\", **test_input)\ntests/test_context.py:    copier.run_copy(str(src), dst, defaults=True, overwrite=True, vcs_ref=\"1.0.0\")\ntests/test_context.py:    copier.run_copy(str(src), dst, defaults=True, overwrite=True, vcs_ref=\"1.0.0\")\ntests/test_copy.py:        vcs_ref=\"HEAD\",\ntests/test_copy.py:def test_copy_with_non_version_tags_and_vcs_ref(\ntests/test_copy.py:        vcs_ref=\"test_tag.post23+deadbeef\",\ntests/test_copy.py:def test_copy_with_vcs_ref_branch(tmp_path_factory: pytest.TempPathFactory) -> None:\ntests/test_copy.py:    run_copy(str(src), dst, vcs_ref=\"branch\")\ntests/test_copy.py:        vcs_ref=\"HEAD\",\ntests/test_copy.py:            src / \"commit.jinja\": \"{{_copier_conf.vcs_ref_hash}}\",\ntests/test_demo_update_tasks.py:    run_copy(str(bundle), dst, defaults=True, overwrite=True, vcs_ref=\"v1\", unsafe=True)\ntests/test_dirty_local.py:        copier.run_copy(str(src), dst, data=DATA, vcs_ref=\"HEAD\", quiet=True)\ntests/test_dirty_local.py:    copier.run_copy(str(src), dst, vcs_ref=None)\ntests/test_dirty_local.py:        copier.run_copy(str(src), dst, vcs_ref=\"HEAD\")\ntests/test_dirty_local.py:        copier.run_copy(str(src), dst, vcs_ref=\"HEAD\")\ntests/test_dirty_local.py:        copier.run_copy(str(src), dst, vcs_ref=\"HEAD\")\ntests/test_dirty_local.py:    # dst must be vcs-tracked to use run_update\ntests/test_dirty_local.py:    # dst must be vcs-tracked to use run_update\ntests/test_legacy_migration.py:        vcs_ref=\"v1.0.0\",\ntests/test_output.py:        run_copy(str(src), dst, data={\"project_name\": \"myproj\"}, vcs_ref=\"v1\")\ntests/test_output.py:        run_recopy(dst, data={\"project_name\": \"myproj_new\"}, vcs_ref=\"v1\")\ntests/test_output.py:        run_copy(str(src), dst, data={\"project_name\": \"myproj\"}, vcs_ref=\"v1\")\ntests/test_output.py:        run_recopy(dst, data={\"project_name\": \"myproj_new\"}, vcs_ref=\"v1\")\ntests/test_output.py:            str(src), dst, data={\"project_name\": \"myproj\"}, vcs_ref=\"v1\", quiet=True\ntests/test_output.py:        run_recopy(dst, data={\"project_name\": \"myproj_new\"}, vcs_ref=\"v1\", quiet=True)\ntests/test_prompt.py:            COPIER_PATH + (\"copy\", str(src), \".\", \"--vcs-ref=v1\") + args,\ntests/test_prompt.py:        cmd = COPIER_PATH + (\"copy\", str(src), \".\", \"--vcs-ref=v1\")\ntests/test_prompt.py:            COPIER_PATH + (\"copy\", str(src), \".\", \"--vcs-ref=v1\") + args,\ntests/test_prompt.py:            COPIER_PATH + (\"copy\", str(src), \".\", \"--vcs-ref=v1\") + args,\ntests/test_recopy.py:from copier._vcs import get_git\ntests/test_subdirectory.py:        vcs_ref=\"1\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:    # dst must be vcs-tracked to use run_update\ntests/test_symlinks.py:    # dst must be vcs-tracked to use run_update\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:        vcs_ref=\"HEAD\",\ntests/test_symlinks.py:    # dst must be vcs-tracked to use run_update\ntests/test_symlinks.py:    # dst must be vcs-tracked to use run_update\ntests/test_tmpdir.py:    run_copy(template_path, dst, vcs_ref=\"v1\", quiet=True, defaults=True)\ntests/test_tmpdir.py:    run_recopy(dst, vcs_ref=\"v1\", quiet=True, defaults=True)\ntests/test_updatediff.py:from copier._types import VcsRef\ntests/test_updatediff.py:            \"--vcs-ref=v0.0.1\",\ntests/test_updatediff.py:            [\"copier\", \"update\", \"--defaults\", \"--vcs-ref=HEAD\"],\ntests/test_updatediff.py:            [\"copier\", \"update\", \"--defaults\", \"--vcs-ref=HEAD\"],\ntests/test_updatediff.py:            vcs_ref=\"HEAD\",\ntests/test_updatediff.py:            vcs_ref=\"HEAD\",\ntests/test_updatediff.py:    run_update(dst, vcs_ref=\"HEAD\", defaults=True, overwrite=True)\ntests/test_updatediff.py:    run_copy(str(src), dst, vcs_ref=\"1\", defaults=True, answers_file=answers_file)\ntests/test_updatediff.py:        run_copy(str(src), dst, data={\"b\": True}, vcs_ref=\"1\")\ntests/test_updatediff.py:def test_update_vcs_ref_current(\ntests/test_updatediff.py:                    \"--vcs-ref=:current:\",\ntests/test_updatediff.py:            dst, data={\"boolean\": \"true\"}, vcs_ref=VcsRef.CURRENT, overwrite=True\ntests/test_updatediff.py:    run_copy(str(src), dst, data={\"b\": True}, vcs_ref=\"1\")\ntests/test_updatediff.py:    run_copy(str(src), dst, defaults=True, overwrite=True, vcs_ref=\"v1\")\ntests/test_updatediff.py:    run_copy(str(src), dst, defaults=True, overwrite=True, vcs_ref=\"v1\")\ntests/test_vcs.py:from copier._vcs import (\ntests/test_vcs.py:        \"copier._vcs.get_git\", return_value=mock.MagicMock(side_effect=_mock_git)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2807,
+        "completion_tokens": 71,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010195999999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 47,
+          "pi_total_tokens": 2878
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a6e0960d",
+        "pi_parent_id": "a9cb583f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "2foca6fPD77qkdUPma_5qAw",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T07:42:18.734Z",
+      "source": "agent",
+      "model_name": "router/auto",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "77467431",
+        "pi_parent_id": "52fcdedc",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 8270,
+    "total_completion_tokens": 187,
+    "total_cached_tokens": 0,
+    "total_cost_usd": 0.0029484999999999997,
+    "total_steps": 6,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 99,
+      "pi_total_tokens": 8457
+    }
+  }
+}

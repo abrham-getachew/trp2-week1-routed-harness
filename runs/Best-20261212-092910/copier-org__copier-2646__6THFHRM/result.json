@@ -1,0 +1,158 @@
+{
+    "schema_version": 1,
+    "id": "e16301d3-7fc2-46f5-85d8-f5f8092b0d3a",
+    "task_name": "swe-rebench/copier-org__copier-2646",
+    "trial_name": "copier-org__copier-2646__6THFHRM",
+    "trial_uri": "file:///C:/Users/abrham/trp2-week1-routed-harness/runs/Best-20261212-092910/copier-org__copier-2646__6THFHRM",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "copier-org__copier-2646",
+        "ref": "sha256:dd5a7d3a1c330c52a906bc1e7567bf0e3853dd35dc8b2b4069f33381155af2b5"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "4bee14f80da5327e02eb8c2d20117510127b29725a52c2972518605e9b3b0cdb",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/copier-org__copier-2646",
+            "ref": "sha256:dd5a7d3a1c330c52a906bc1e7567bf0e3853dd35dc8b2b4069f33381155af2b5",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "copier-org__copier-2646__6THFHRM",
+        "trials_dir": "runs\\Best-20261212-092910",
+        "install_only": false,
+        "timeout_multiplier": 5.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 10.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "pi",
+            "import_path": null,
+            "model_name": "router/auto",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.5.2"
+            },
+            "env": {
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
+                "ROUTER_ENGINE": "rules",
+                "ROUTER_POLICY": "/root/.pi/agent/router-POLICY.md"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "C:/Users/abrham/trp2-week1-routed-harness/router",
+                    "target": "/root/.pi/agent/extensions/router",
+                    "read_only": true
+                },
+                {
+                    "type": "bind",
+                    "source": "C:/Users/abrham/trp2-week1-routed-harness/POLICY.md",
+                    "target": "/root/.pi/agent/router-POLICY.md",
+                    "read_only": true
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "0e6b4a17-9ba2-47d0-ad95-02188aa42cf6",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.5.2",
+        "model_info": {
+            "name": "router/auto",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 279672,
+        "n_cache_tokens": 238656,
+        "n_output_tokens": 2559,
+        "cost_usd": null,
+        "model_usage": {
+            "router/auto": {
+                "n_input_tokens": 279672,
+                "n_cache_tokens": 238656,
+                "n_output_tokens": 2559,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T06:29:38.917251Z",
+    "finished_at": "2026-12-12T06:35:38.867554Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T06:29:39.194171Z",
+        "finished_at": "2026-12-12T06:30:00.838356Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T06:30:00.838356Z",
+        "finished_at": "2026-12-12T06:34:04.735929Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T06:34:04.735929Z",
+        "finished_at": "2026-12-12T06:35:00.169560Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T06:35:03.251580Z",
+        "finished_at": "2026-12-12T06:35:30.603294Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

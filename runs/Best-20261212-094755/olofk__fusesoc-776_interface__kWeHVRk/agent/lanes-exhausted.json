@@ -1,0 +1,7 @@
+{
+ "openrouter/nvidia/nemotron-3.5-lightning:free": {
+  "until": 1797120000000,
+  "at": "2026-12-12T06:58:21.583Z",
+  "error": "429: {\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limi"
+ }
+}
