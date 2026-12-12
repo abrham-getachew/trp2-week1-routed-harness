@@ -33,6 +33,9 @@ Why each prediction landed where it did:
 
 ## Every failure seen
 
+Jobs in rows 5 and 6 stopped before Harbor wrote a job folder, so their only evidence is the
+console error quoted in the row. Every other job named here is in `runs/`.
+
 | # | When, job | What happened | Cause (mechanism) | Matches | What I changed |
 |---|---|---|---|---|---|
 | 1 | 11 Dec, `Best-20261211-144934` (hello-world) | `AgentSetupTimeoutError` after 1,800 s | Harbor installs Node and Pi (about 100 MB) inside every task container; over a 2 Mbps link, sharing the line with image downloads, this took over 30 minutes | None: not predicted | `run.ps1` gives agent setup 60 minutes (`-SetupTimeoutMultiplier 10`) and runs one task at a time |
