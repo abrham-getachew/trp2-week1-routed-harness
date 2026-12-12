@@ -79,8 +79,9 @@ spec.
 
 Yes: Pi calls `route()` before each call and uses the model it returns. Each record stores the
 chosen model and the one Pi reported after the call (`model_matches_choice`); every switch in the
-held-out Best run is checked this way, and `tests/simulate.ts` checks it offline. **Result:** 223
-of 223 records match, including 5 moves before the first call; no mid-task change occurred.
+held-out Best run is checked this way. **Result:** mid-task, in job `Best-20261212-094755` the
+plugin moved copier to Flash-Lite at call 24 and olofk at call 1, and both calls went to Google;
+in the final Best run 223 of 223 records match.
 
 **Off switch and receipt.** `/route off` or `ROUTER_OFF=1` pins A's model; `/route` explains the
 last five decisions; `router-receipt.txt` labels A's cost as an estimate.

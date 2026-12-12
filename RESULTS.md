@@ -27,7 +27,8 @@ output; Lightning $0.08, $0.04, $0.20. **Prices paid: $0** (both free tiers).
 | B | 0/5 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0.5 | 0.4 | 0 | 0 | 20 | 16 |
 | Best | 2/5 | $0.0000 | $0.0000 | $0.0000 | $0.2209 | $0.1707 | $0.1341 | 88.5% | 2.6 | 15.6 | 0 | 5 | 223 | 7 |
 
-"n/a": no task passed, so there is no cost per passed task. The totals behind the per-passed
+"n/a": no task passed, so there is no cost per passed task; B's cache hit rate is n/a because
+every B call was refused, so no tokens were processed. The totals behind the per-passed
 figures, so each one can be recomputed (cost per passed task = total / passed):
 
 | Config | Passed | Paid total | List total: uncached in | cached in | output | Tokens: uncached in | cached in | output |
@@ -99,6 +100,12 @@ Best decisions: **median prompt-token error 0.3%**; **median predicted / reporte
 2. **Output length.** The estimate uses the task's average output so far; single calls vary
    widely around it. On the first call of a task there is no history: copier's first call was
    predicted at 3,242 prompt tokens and $0.0030, and reported 1,753 tokens and $0.0006.
+
+The same check on the cheap model, from 60 Lightning calls in two earlier jobs on held-out tasks
+(not counted in the figures above), gives a median prompt-token error of 0.5% and a median
+predicted / reported cost of 0.94: calls predicted warm reported no cache hit on 3 of 60 Lightning
+calls and on 28 of 223 Flash-Lite calls. So the estimate is close where the provider's cache behaves as modelled,
+and low where it does not (CLAIMS.md #8).
 
 The break-even points in DESIGN.md §4 are computed from the same list prices: a step down to
 Lightning pays back after 1 call at a 50K-token prefix, a round trip needs 8 calls, and above a

@@ -72,3 +72,11 @@ Every gap I know of. Each one limits what CLAIMS.md can say.
 21. **Harbor on Windows crashed reading Pi's log** (`UnicodeDecodeError`, cp1252). Two jobs
     stopped part-way; `scripts/run.ps1` now sets `PYTHONUTF8=1`. Those jobs stay in `runs/` and
     are left out of RESULTS.md.
+22. **No fallback when a policy model is missing from Pi's model registry.** The plugin resolves
+    each model through Pi's registry; when it is missing, the call fails (seen with Gemini 4
+    Hydrogen in job `Best-20261212-092910`, FAILURES.md row 4). Flash-Lite and Lightning are both
+    in the registry.
+23. **After a refused call, the next switch estimate is too low.** The estimate reads the last
+    call's reported usage, and a refused call reports 0 tokens, so the prefix collapses to the new
+    tool output alone: at the call 24 switch in job `Best-20261212-094755` the estimate used a
+    433-token prefix where the call before had about 15,700.
